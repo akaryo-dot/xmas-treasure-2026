@@ -80,6 +80,7 @@
     margin-top: 10px;
   }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { cursor: not-allowed; opacity: 0.45; }
   .btn-primary { background: linear-gradient(135deg, #ffd166, #f4a261); color: #1b1b1b; }
   .btn-ok { background: linear-gradient(135deg, #2ec4b6, #06d6a0); color: #052e2b; }
   .btn-danger { background: linear-gradient(135deg, #e63946, #b5172a); color: #fff; }
@@ -594,9 +595,6 @@
       </div>
       <button class="hold-btn" id="btn-hold-unlock">みんなで ながおしして かいじょ！</button>
       <div class="gauge-bg"><div class="gauge-fill" id="hold-gauge"></div></div>
-      <label style="display:block;font-size:11px;color:#94a3b8;margin-top:10px;">
-        <input type="checkbox" id="chk-sim-others"> テスト用：ほかの2人も押していることにする
-      </label>
     </div>
   </div>
 </section>
@@ -631,7 +629,7 @@
 
   <div class="hint-box" id="final-hint-box"></div>
 
-  <button class="btn btn-primary" id="btn-found-present" style="margin-top:14px;">🎁 プレゼントをみつけた！</button>
+  <button class="btn btn-primary" id="btn-found-present" style="margin-top:14px;" disabled>🎁 もっとちかづくと おせるよ！</button>
 
   <div class="btn-row" style="margin-top:10px;">
     <button class="btn btn-sub" id="btn-sound-toggle">🔊 せっきん音：ON</button>
@@ -978,7 +976,7 @@ document.querySelectorAll(".dial-arrow").forEach(btn => {
   };
 });
 
-// 長押し解除ロジック
+// 長押し解除ロジック（本番用：3人全員の同時長押しのみ）
 const holdBtn = document.getElementById("btn-hold-unlock");
 const holdGauge = document.getElementById("hold-gauge");
 let holdTimer = null, holdStart = 0;
@@ -995,13 +993,11 @@ holdBtn.addEventListener("contextmenu", e => e.preventDefault());
 });
 
 function checkAllHolding() {
-  const sim = document.getElementById("chk-sim-others").checked;
   const h = roomState.holding || {};
   ["nagisa", "rio", "minato"].forEach(k => {
-    const active = h[k] || (sim && k !== player && h[player]);
-    document.getElementById(`pill-${k}`).classList.toggle("active", !!active);
+    document.getElementById(`pill-${k}`).classList.toggle("active", !!h[k]);
   });
-  const allOn = sim ? !!h[player] : (h.nagisa && h.rio && h.minato);
+  const allOn = h.nagisa && h.rio && h.minato;
   if (allOn && !roomState.unlocked) {
     if (!holdTimer) {
       holdStart = Date.now();
@@ -1100,6 +1096,7 @@ document.getElementById("btn-sim-toggle").onclick = () => {
   document.getElementById("sim-panel").style.display = simMode ? "block" : "none";
   if (simMode) updateSimRadar();
 };
+
 function updateRadarUI(dist, bearingDeg) {
   document.getElementById("radar-dist").textContent = `${Math.round(dist)}m`;
   const ratio = Math.min(1, dist / radarZoom);
@@ -1117,10 +1114,23 @@ function updateRadarUI(dist, bearingDeg) {
     hintBox.classList.remove("show");
   }
 
+  // 10m以内でのみ「プレゼントをみつけた！」ボタンを有効化
+  const foundBtn = document.getElementById("btn-found-present");
+  if (dist <= 10) {
+    foundBtn.disabled = false;
+    foundBtn.style.opacity = "1";
+    foundBtn.textContent = "🎁 プレゼントをみつけた！";
+  } else {
+    foundBtn.disabled = true;
+    foundBtn.style.opacity = "0.45";
+    foundBtn.textContent = `🎁 もっとちかづくと おせるよ！（あと${Math.round(dist)}m）`;
+  }
+
   clearInterval(beepTimer);
   const interval = dist < 5 ? 180 : dist < 15 ? 400 : dist < 35 ? 800 : 1400;
   beepTimer = setInterval(playBeep, interval);
 }
+
 function updateSimRadar() {
   const d = Number(document.getElementById("sim-dist").value);
   const deg = Number(document.getElementById("sim-deg").value);
