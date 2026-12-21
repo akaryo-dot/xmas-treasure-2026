@@ -151,7 +151,7 @@
     background: rgba(255,255,255,0.07);
     border: 2px solid rgba(255,255,255,0.18);
     border-radius: 14px; padding: 12px 6px;
-    color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+    color: #fff; font-weight: bold; font-size: 15px; cursor: pointer;
   }
   .char-btn.selected { border-color: var(--gold); background: rgba(255,209,102,0.18); color: var(--gold); }
 
@@ -319,12 +319,15 @@
     </p>
   </div>
   <div class="card">
-    <p style="font-size:14px;margin-bottom:6px;">きみの 名前を えらんでね</p>
-    <div class="char-grid">
-      <button class="char-btn" data-char="nagisa">なぎさ<br><small>(小3)</small></button>
-      <button class="char-btn" data-char="rio">りお<br><small>(小5)</small></button>
-      <button class="char-btn" data-char="minato">みなと<br><small>(中1)</small></button>
+    <div id="char-select-box">
+      <p style="font-size:14px;margin-bottom:6px;">きみの 名前を えらんでね</p>
+      <div class="char-grid">
+        <button class="char-btn" data-char="nagisa">なぎさ</button>
+        <button class="char-btn" data-char="rio">りお</button>
+        <button class="char-btn" data-char="minato">みなと</button>
+      </div>
     </div>
+    <p id="auto-player-msg" style="display:none;font-size:19px;font-weight:bold;color:var(--gold);margin:10px 0;"></p>
     <button class="btn btn-primary" id="btn-to-story">ミッションを みる</button>
   </div>
 </section>
@@ -510,23 +513,32 @@ const PROMISES = [
 ];
 const PUZZLES = {
   nagisa: {
-    badge: "なぎさ (小3) のミッション",
+    badge: "なぎさ のミッション",
     html: "そりを ひく トナカイたちが、まっすぐ 1れつに ならんでいるよ。<br><br>・あかい はなの トナカイは、<b>まえから 3ばんめ</b><br>・<b>うしろから かぞえても 5ばんめ</b><br><br>トナカイは ぜんぶで <b>なんびき</b> ならんでいるかな？<br><small style='color:#a8b2d1'>（※赤い鼻のトナカイを2回かぞえないでね！）</small>"
   },
   rio: {
-    badge: "りお (小5) のミッション",
+    badge: "りお のミッション",
     html: "1ばん〜4ばんの 4つの箱（はこ）に、べつべつのプレゼントが入っているよ。<br><br>・<b>りぼん</b>は 1ばん<br>・<b>えほん</b>は <b>ゲーム</b>の すぐ左（小さい数字）<br>・<b>チョコ</b>は <b>えほん</b>の 左（小さい数字）<br><br><b>えほん</b>は <b>なんばん</b>の 箱かな？"
   },
   minato: {
-    badge: "みなと (中1) のミッション",
-    html: "4頭のトナカイに部屋番号（A, B, C, D）があるよ。<br><br>・A = 2<br>・B = 3<br>・C = 4<br>・D = 4<br><br>次の計算の答えが、きみのカギの数字だ！<br><b>(A × D) + C - B = ?</b>"
+    badge: "みなと のミッション",
+    html: "<b>【ミッション：トナカイの座席配置＆暗号解読】</b><br>1号室〜4号室まで、左から順番に並んだ小屋に A・B・C・D の4頭のトナカイが1頭ずつ入っている。<br><br><b>＜手がかり＞</b><br>・A は、一番左（1号室）にも、一番右（4号室）にもいない。<br>・D は、A の すぐ右どなり にいる。<br>・B は、C よりも 右 の部屋にいる。<br><br><b>問題：</b><br>4頭の部屋番号（1〜4）を特定し、次の式を計算せよ。<br><b>（ Aの部屋番号 × Dの部屋番号 ）＋ Bの部屋番号 − Cの部屋番号 ＝ ？</b><br><small style='color:#a8b2d1'>（計算結果が、そのまま 3桁目の数字 になるぞ！）</small>"
   }
 };
 
 const params = new URLSearchParams(location.search);
 const isAdmin = params.get("admin") === "1";
-let player = params.get("player");
-if (!["nagisa", "rio", "minato"].includes(player)) player = "nagisa";
+const urlPlayer = params.get("player");
+const hasUrlPlayer = ["nagisa", "rio", "minato"].includes(urlPlayer);
+let player = hasUrlPlayer ? urlPlayer : "nagisa";
+
+// URLで名前が決まっている場合は、名前選択ボタンを隠して本人名のみ表示
+if (hasUrlPlayer) {
+  document.getElementById("char-select-box").style.display = "none";
+  const autoMsg = document.getElementById("auto-player-msg");
+  autoMsg.textContent = `${NAMES[player]} のミッション スタート！`;
+  autoMsg.style.display = "block";
+}
 
 let roomState = {
   missionAborted: false,
@@ -602,7 +614,6 @@ function startWarningSound() {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sawtooth";
-    // 音の高さを低く変更（220Hz ⇄ 360Hz）
     osc.frequency.setValueAtTime(220, now);
     osc.frequency.linearRampToValueAtTime(360, now + 0.65);
     osc.frequency.linearRampToValueAtTime(220, now + 1.3);
@@ -616,7 +627,6 @@ function startWarningSound() {
     osc.stop(now + 1.38);
   };
   playSiren();
-  // テンポをゆっくりに変更（0.9秒 → 1.7秒ごと）
   warningSoundTimer = setInterval(playSiren, 1700);
 }
 function stopWarningSound() {
