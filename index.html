@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>クリスマス たからさがし</title>
+<style>
+  :root {
+    --bg: #0b132b;
+    --card: #1c2541;
+    --accent: #f4a261;
+    --gold: #ffd166;
+    --danger: #e63946;
+    --ok: #2ec4b6;
+    --green: #38b000;
+    --text: #f1faee;
+    --muted: #a8b2d1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: radial-gradient(circle at top, #1d2d50, #070c1a 70%);
+    color: var(--text);
+  }
+  .app-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px 16px 36px;
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .app-screen.active { display: flex; }
+
+  .badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 24px; margin: 6px 0 12px; line-height: 1.35; }
+  h2 { font-size: 20px; margin: 6px 0 10px; }
+  p { font-size: 15px; line-height: 1.75; color: #e2e8f0; margin: 8px 0; }
+  .card {
+    width: 100%;
+    background: rgba(28, 37, 65, 0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 20px 18px;
+    margin: 12px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .08s ease, opacity .2s;
+    margin-top: 10px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, #ffd166, #f4a261); color: #1b1b1b; }
+  .btn-ok { background: linear-gradient(135deg, #2ec4b6, #06d6a0); color: #052e2b; }
+  .btn-danger { background: linear-gradient(135deg, #e63946, #b5172a); color: #fff; }
+  .btn-sub { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 14px; padding: 10px 14px; }
+  .btn-row { display: flex; gap: 10px; width: 100%; margin-top: 12px; }
+  .btn-row .btn { margin-top: 0; }
+  .note-warn {
+    font-size: 13px; color: #ffb4a2; background: rgba(230,57,70,0.15);
+    border: 1px solid rgba(230,57,70,0.45);
+    border-radius: 12px; padding: 10px 12px; margin-top: 14px; line-height: 1.6;
+  }
+
+  /* 誓約書 */
+  .contract {
+    background: #fdf6e3; color: #2b2118;
+    border: 3px solid #c9a66b;
+    border-radius: 12px;
+    padding: 22px 18px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+    animation: flutterDown 1.2s ease-out forwards;
+  }
+  @keyframes flutterDown {
+    0% { opacity: 0; transform: translateY(-80px) rotate(-10deg) scale(0.92); }
+    40% { opacity: 1; transform: translateY(-10px) rotate(6deg) scale(0.98); }
+    70% { transform: translateY(4px) rotate(-3deg); }
+    100% { transform: translateY(0) rotate(0deg) scale(1); }
+  }
+  .contract h2 { color: #5c3d1e; border-bottom: 2px solid #c9a66b; padding-bottom: 8px; }
+  .contract ul { text-align: left; padding-left: 20px; font-size: 15px; line-height: 1.85; color: #2b2118; }
+  .stamp-mark {
+    display: none;
+    position: absolute;
+    right: 18px; bottom: 18px;
+    width: 86px; height: 86px;
+    border: 4px solid #d62828;
+    border-radius: 50%;
+    color: #d62828;
+    font-weight: 900;
+    font-size: 18px;
+    align-items: center; justify-content: center;
+    transform: rotate(-14deg);
+    background: rgba(214,40,40,0.08);
+    letter-spacing: 1px;
+  }
+  .stamp-mark.stamped { display: flex; }
+
+  /* WARNING画面 */
+  #screen-warning {
+    max-width: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      #2b2b2b,
+      #2b2b2b 18px,
+      #353535 18px,
+      #353535 36px
+    );
+  }
+  .warning-title {
+    font-size: 38px;
+    font-weight: 900;
+    color: #ff2e2e;
+    text-shadow: 0 0 18px rgba(255,46,46,0.75);
+    animation: blinkRed 0.9s infinite;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  @keyframes blinkRed {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  /* キャラ選択 */
+  .char-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 10px 0; }
+  .char-btn {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 14px; padding: 12px 6px;
+    color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+  }
+  .char-btn.selected { border-color: var(--gold); background: rgba(255,209,102,0.18); color: var(--gold); }
+
+  /* 3ステップ図解 */
+  .steps-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .step-item { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 6px; font-size: 12px; line-height: 1.5; }
+  .step-item b { display: block; color: var(--gold); font-size: 15px; margin-bottom: 3px; }
+
+  /* カギのロック（ダイヤル） */
+  .lock-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .led-row { display: flex; gap: 18px; justify-content: center; margin: 4px 0 12px; }
+  .led {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #d62828; box-shadow: 0 0 10px #d62828;
+    border: 2px solid #222;
+    transition: background .25s, box-shadow .25s;
+  }
+  .led.on { background: #38b000; box-shadow: 0 0 14px #70e000; }
+  .dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 6px; }
+  .dial-col {
+    background: #111827; border: 2px solid #374151; border-radius: 14px; padding: 10px 6px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .dial-col.mine { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,209,102,0.28); }
+  .dial-name { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: bold; }
+  .dial-col.mine .dial-name { color: var(--gold); }
+  .dial-num {
+    width: 58px; height: 68px; border-radius: 10px;
+    background: linear-gradient(180deg, #e5e7eb, #ffffff 50%, #9ca3af);
+    color: #111827; font-size: 36px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    margin: 6px 0; box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+  }
+  .dial-arrow {
+    width: 54px; height: 34px; border: none; border-radius: 8px;
+    background: #374151; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer;
+  }
+  .dial-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* 同時長押し */
+  #hold-area { display: none; width: 100%; margin-top: 16px; }
+  #hold-area.show { display: block; }
+  .hold-btn {
+    width: 100%; padding: 20px 14px; border-radius: 18px; border: 3px solid #ffd166;
+    background: linear-gradient(135deg, #e63946, #b5172a);
+    color: #fff; font-size: 19px; font-weight: 900;
+    touch-action: none; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(230,57,70,0.45);
+  }
+  .hold-btn.pressing { transform: scale(0.97); filter: brightness(1.15); }
+  .hold-status { display: flex; justify-content: space-around; margin: 10px 0; font-size: 13px; }
+  .hold-pill { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.1); }
+  .hold-pill.active { background: #38b000; color: #fff; font-weight: bold; }
+  .gauge-bg { width: 100%; height: 14px; background: #111827; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .gauge-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ffd166, #38b000); transition: width 0.08s linear; }
+
+  /* レーダー */
+  .zoom-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .zoom-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid #4ade80; background: #052e16; color: #86efac; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .zoom-btn.active { background: #22c55e; color: #052e16; }
+  .radar-outer {
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, #4b5563, #1f2937);
+    padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.2);
+    margin: 0 auto;
+  }
+  .radar-screen {
+    width: 100%; height: 100%; border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 32%, rgba(34,197,94,0.35) 33%, transparent 34%),
+      radial-gradient(circle, transparent 65%, rgba(34,197,94,0.35) 66%, transparent 67%),
+      linear-gradient(0deg, transparent 49.5%, rgba(34,197,94,0.35) 50%, transparent 50.5%),
+      linear-gradient(90deg, transparent 49.5%, rgba(34,197,94,0.35) 50%, transparent 50.5%),
+      radial-gradient(circle, #064e3b, #022c22 80%);
+    position: relative; overflow: hidden;
+  }
+  .radar-me {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: #fff; font-size: 20px; text-shadow: 0 0 8px #fff;
+  }
+  .radar-dot {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: #fb923c; box-shadow: 0 0 16px #f97316, 0 0 6px #fff;
+    transform: translate(-50%, -50%);
+    animation: ping 1s infinite;
+  }
+  @keyframes ping { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.35); } }
+  .legend { display: flex; justify-content: center; gap: 18px; font-size: 13px; margin: 10px 0; color: #cbd5e1; }
+  .dist-big { font-size: 32px; font-weight: 900; color: var(--gold); margin: 6px 0; }
+  .hint-box {
+    display: none; background: rgba(56,176,0,0.2); border: 2px solid #70e000;
+    border-radius: 14px; padding: 14px; margin-top: 10px; font-size: 17px; font-weight: bold; color: #d8f3dc;
+  }
+  .hint-box.show { display: block; }
+
+  /* モーダル */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    align-items: center; justify-content: center; padding: 18px; z-index: 999;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-card { background: #1c2541; border: 2px solid var(--gold); border-radius: 18px; padding: 20px; max-width: 400px; width: 100%; text-align: left; }
+
+  /* 管理者 */
+  .admin-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin: 4px 0 8px; }
+  .admin-label { display: block; text-align: left; font-size: 12px; color: var(--gold); font-weight: bold; margin-top: 6px; }
+  .url-copy { font-size: 11px; word-break: break-all; background: #0f172a; padding: 8px; border-radius: 8px; text-align: left; color: #93c5fd; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- 0. やくそくごと -->
+<section id="screen-promise" class="app-screen">
+  <span class="badge">クリスマス ミッション</span>
+  <h1>はじめに 4つの やくそく</h1>
+  <div id="promise-step-box" class="card">
+    <div id="promise-progress" style="font-size:13px;color:var(--gold);font-weight:bold;">やくそく 1 / 4</div>
+    <p id="promise-text" style="font-size:20px;font-weight:bold;margin:20px 0;"></p>
+    <div class="btn-row">
+      <button class="btn btn-ok" id="btn-promise-yes">やくそくする</button>
+      <button class="btn btn-danger" id="btn-promise-no">やくそくできない</button>
+    </div>
+    <div class="note-warn">
+      ※「やくそくできない」を おすと、アプリが 二度と ひらかなくなり、プレゼントは もらえません。ほんとうに おさないでね！
+    </div>
+  </div>
+
+  <div id="contract-box" style="display:none;width:100%;">
+    <div class="contract">
+      <h2>せいやくしょ</h2>
+      <ul>
+        <li>かならず なかよく あそぶこと</li>
+        <li>他の 人の なぞときに 手を 出したり、口を 出したり しないこと</li>
+        <li>力を あわせて ミッションを クリアすること</li>
+        <li>あきらめないこと</li>
+      </ul>
+      <div id="stamp-mark" class="stamp-mark">やくそく<br>完了</div>
+    </div>
+    <button class="btn btn-danger" id="btn-stamp">はんこを おす！</button>
+    <button class="btn btn-primary" id="btn-after-stamp" style="display:none;">やくそく かんりょう！ つぎへ</button>
+  </div>
+</section>
+
+<!-- WARNING画面 -->
+<section id="screen-warning" class="app-screen">
+  <div class="warning-title" id="warning-tap-title">⚠ WARNING ⚠</div>
+  <h1 style="color:#fff;">ミッション 中止</h1>
+  <div class="card" style="border-color:#ff2e2e;">
+    <p style="font-size:17px;">
+      だれかが「やくそくできない」を おしたため、<br>
+      3人とも アプリが ロックされました。<br><br>
+      クリスマスプレゼントは もらえません。
+    </p>
+  </div>
+</section>
+
+<!-- 1. スタート画面 -->
+<section id="screen-start" class="app-screen">
+  <span class="badge">CHRISTMAS 2026</span>
+  <h1>サンタからの<br>クリスマス たからさがし</h1>
+  <div class="card">
+    <p style="font-weight:bold;color:var(--gold);">🔊 音を出してあそんでね！</p>
+    <p style="font-size:13px;color:var(--muted);">
+      スマホのマナーモードを かいじょして、<br>音を 大きめに してね。
+    </p>
+  </div>
+  <div class="card">
+    <p style="font-size:14px;margin-bottom:6px;">きみの 名前を えらんでね</p>
+    <div class="char-grid">
+      <button class="char-btn" data-char="nagisa">なぎさ<br><small>(小3)</small></button>
+      <button class="char-btn" data-char="rio">りお<br><small>(小5)</small></button>
+      <button class="char-btn" data-char="minato">みなと<br><small>(中1)</small></button>
+    </div>
+    <button class="btn btn-primary" id="btn-to-story">ミッションを みる</button>
+  </div>
+</section>
+
+<!-- 1.5. ミッション説明（ストーリー） -->
+<section id="screen-story" class="app-screen">
+  <span class="badge">サンタからの しれいしょ</span>
+  <h1>3人の ミッション</h1>
+  <div class="card" style="text-align:left;">
+    <p>
+      メリークリスマス！<br>
+      みなとくん、りおちゃん、なぎさちゃんの 3人に たのみたいことがある。<br><br>
+      プレゼントの 場所を おしえる<b>『プレゼントレーダー』</b>には、つよい <b>カギの ロック</b>が かかってしまったんだ。<br><br>
+      ロックを かいじょするには、3人それぞれの なぞときで でた<b>『答えの 数字』</b>が ぜんぶ そろう 必要が ある！<br>
+      ひとりでも 欠けると ロックは ひらかない。<br><br>
+      3人で 力を あわせて、なぞときに ちょうせんしてくれ！
+    </p>
+    <div class="steps-box">
+      <div class="step-item"><b>1</b>自分の<br>なぞをとく</div>
+      <div class="step-item"><b>2</b>3人の数字で<br>カギをあける</div>
+      <div class="step-item"><b>3</b>レーダーで<br>さがす！</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="btn-to-puzzle">なぞとき スタート！</button>
+</section>
+
+<!-- 2. 個人謎（答え合わせなし） -->
+<section id="screen-puzzle" class="app-screen">
+  <span class="badge" id="puzzle-badge"></span>
+  <h1>自分の なぞを といて<br>カギの 数字を みつけよう！</h1>
+  <div class="card" style="text-align:left;">
+    <p id="puzzle-body" style="font-size:16px;"></p>
+  </div>
+  <button class="btn btn-primary" id="btn-to-lock">答えがわかった！ カギのロックへ すすむ</button>
+</section>
+
+<!-- 3. 3人のカギのロック -->
+<section id="screen-lock" class="app-screen">
+  <span class="badge">CO-OP LOCK</span>
+  <h1>3人の カギのロック</h1>
+  <button class="btn btn-sub" id="btn-review-puzzle" style="width:auto;margin-top:0;margin-bottom:10px;">📖 もういちど 問題を見る</button>
+
+  <div class="card lock-wrap">
+    <svg id="lock-svg" width="130" height="125" viewBox="0 0 130 125">
+      <path id="lock-shackle" d="M35 60 V35 A30 30 0 0 1 95 35 V60" fill="none" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round" style="transition: transform 0.6s ease;" />
+      <rect x="20" y="55" width="90" height="62" rx="14" fill="#f4a261" stroke="#ffd166" stroke-width="4"/>
+      <circle cx="65" cy="82" r="9" fill="#1e293b"/>
+      <rect x="61" y="86" width="8" height="16" rx="3" fill="#1e293b"/>
+    </svg>
+
+    <div class="led-row">
+      <div class="led" id="led-nagisa"></div>
+      <div class="led" id="led-rio"></div>
+      <div class="led" id="led-minato"></div>
+    </div>
+    <p id="lock-msg" style="font-size:13px;color:var(--muted);">3人とも 正しい 数字に そろうと、緑ランプが 一斉に 光るよ！</p>
+
+    <div class="dials">
+      <div class="dial-col" id="dial-col-nagisa">
+        <div class="dial-name">なぎさ</div>
+        <button class="dial-arrow" data-dial="nagisa" data-dir="1">▲</button>
+        <div class="dial-num" id="dial-val-nagisa">0</div>
+        <button class="dial-arrow" data-dial="nagisa" data-dir="-1">▼</button>
+      </div>
+      <div class="dial-col" id="dial-col-rio">
+        <div class="dial-name">りお</div>
+        <button class="dial-arrow" data-dial="rio" data-dir="1">▲</button>
+        <div class="dial-num" id="dial-val-rio">0</div>
+        <button class="dial-arrow" data-dial="rio" data-dir="-1">▼</button>
+      </div>
+      <div class="dial-col" id="dial-col-minato">
+        <div class="dial-name">みなと</div>
+        <button class="dial-arrow" data-dial="minato" data-dir="1">▲</button>
+        <div class="dial-num" id="dial-val-minato">0</div>
+        <button class="dial-arrow" data-dial="minato" data-dir="-1">▼</button>
+      </div>
+    </div>
+
+    <div id="hold-area">
+      <p style="color:var(--gold);font-weight:bold;font-size:14px;">✨ カギの数字が そろった！<br>3人で 同時に 3秒間 ながおし しよう！</p>
+      <div class="hold-status">
+        <span class="hold-pill" id="pill-nagisa">なぎさ</span>
+        <span class="hold-pill" id="pill-rio">りお</span>
+        <span class="hold-pill" id="pill-minato">みなと</span>
+      </div>
+      <button class="hold-btn" id="btn-hold-unlock">みんなで ながおしして かいじょ！</button>
+      <div class="gauge-bg"><div class="gauge-fill" id="hold-gauge"></div></div>
+      <label style="display:block;font-size:11px;color:#94a3b8;margin-top:10px;">
+        <input type="checkbox" id="chk-sim-others"> テスト用：ほかの2人も押していることにする
+      </label>
+    </div>
+  </div>
+</section>
+
+<!-- 4. プレゼントレーダー -->
+<section id="screen-radar" class="app-screen">
+  <span class="badge">PRESENT RADAR</span>
+  <h1 id="radar-title">プレゼントレーダー</h1>
+
+  <div class="zoom-row">
+    <button class="zoom-btn" data-zoom="100">100m</button>
+    <button class="zoom-btn active" data-zoom="40">40m</button>
+    <button class="zoom-btn" data-zoom="15">15m</button>
+  </div>
+
+  <div class="radar-outer">
+    <div class="radar-screen">
+      <div class="radar-me">△</div>
+      <div class="radar-dot" id="radar-dot" style="left:50%;top:20%;"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span>△：きみのいち</span>
+    <span><span style="color:#fb923c;">●</span>：プレゼントのいち</span>
+  </div>
+
+  <div class="dist-big" id="radar-dist">--- m</div>
+  <div id="radar-status" style="font-size:13px;color:var(--muted);">GPSを さがしています…</div>
+
+  <div class="hint-box" id="final-hint-box"></div>
+
+  <div class="btn-row" style="margin-top:14px;">
+    <button class="btn btn-sub" id="btn-sound-toggle">🔊 せっきん音：ON</button>
+    <button class="btn btn-sub" id="btn-sim-toggle">屋内テスト</button>
+  </div>
+
+  <div id="sim-panel" class="card" style="display:none;text-align:left;">
+    <label class="admin-label">テスト距離: <span id="sim-dist-val">25</span> m</label>
+    <input type="range" id="sim-dist" min="1" max="100" value="25" style="width:100%;">
+    <label class="admin-label">テスト方角: <span id="sim-deg-val">0</span>°</label>
+    <input type="range" id="sim-deg" min="0" max="359" value="0" style="width:100%;">
+  </div>
+</section>
+
+<!-- 親専用 管理者モード (?admin=1) -->
+<section id="screen-admin" class="app-screen" style="justify-content:flex-start;">
+  <span class="badge">親専用（?admin=1）</span>
+  <h1>宝の場所 登録パネル</h1>
+  <div id="admin-cards" style="width:100%;"></div>
+
+  <div class="card">
+    <h2 style="font-size:16px;color:var(--gold);">リセット操作</h2>
+    <button class="btn btn-ok" id="btn-admin-clear-warn">WARNINGロック解除</button>
+    <button class="btn btn-danger" id="btn-admin-reset-game">ダイヤル・長押し・開錠をリセット</button>
+  </div>
+</section>
+
+<!-- 問題見返しモーダル -->
+<div class="modal-bg" id="puzzle-modal">
+  <div class="modal-card">
+    <h2 id="modal-title" style="color:var(--gold);margin-top:0;"></h2>
+    <p id="modal-body"></p>
+    <button class="btn btn-primary" id="btn-close-modal">とじる</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD6zMAQmksfuCxYGfanFeTGfq_tqNjdb1U",
+  authDomain: "xmas-treasure-2026.firebaseapp.com",
+  databaseURL: "https://xmas-treasure-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "xmas-treasure-2026",
+  storageBucket: "xmas-treasure-2026.firebasestorage.app",
+  messagingSenderId: "1023922906278",
+  appId: "1:1023922906278:web:ddd8414837a1e58a5a0067"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const roomRef = ref(db, "room");
+
+const ANSWERS = { nagisa: 7, rio: 3, minato: 9 };
+const NAMES = { nagisa: "なぎさ", rio: "りお", minato: "みなと" };
+const PROMISES = [
+  "かならず なかよく あそぶこと",
+  "他の 人の なぞときに 手を 出したり、口を 出したり しないこと",
+  "力を あわせて ミッションを クリアすること",
+  "あきらめないこと"
+];
+const PUZZLES = {
+  nagisa: {
+    badge: "なぎさ (小3) のミッション",
+    html: "そりを ひく トナカイたちが、まっすぐ 1れつに ならんでいるよ。<br><br>・あかい はなの トナカイは、<b>まえから 3ばんめ</b><br>・<b>うしろから かぞえても 5ばんめ</b><br><br>トナカイは ぜんぶで <b>なんびき</b> ならんでいるかな？<br><small style='color:#a8b2d1'>（※赤い鼻のトナカイを2回かぞえないでね！）</small>"
+  },
+  rio: {
+    badge: "りお (小5) のミッション",
+    html: "1ばん〜4ばんの 4つの箱（はこ）に、べつべつのプレゼントが入っているよ。<br><br>・<b>りぼん</b>は 1ばん<br>・<b>えほん</b>は <b>ゲーム</b>の すぐ左（小さい数字）<br>・<b>チョコ</b>は <b>えほん</b>の 左（小さい数字）<br><br><b>えほん</b>は <b>なんばん</b>の 箱かな？"
+  },
+  minato: {
+    badge: "みなと (中1) のミッション",
+    html: "4頭のトナカイに部屋番号（A, B, C, D）があるよ。<br><br>・A = 2<br>・B = 3<br>・C = 4<br>・D = 4<br><br>次の計算の答えが、きみのカギの数字だ！<br><b>(A × D) + C - B = ?</b>"
+  }
+};
+
+const params = new URLSearchParams(location.search);
+const isAdmin = params.get("admin") === "1";
+let player = params.get("player");
+if (!["nagisa", "rio", "minato"].includes(player)) player = "nagisa";
+
+let roomState = {
+  missionAborted: false,
+  dials: { nagisa: 0, rio: 0, minato: 0 },
+  holding: { nagisa: false, rio: false, minato: false },
+  unlocked: false,
+  presents: {
+    nagisa: { lat: 34.955, lng: 137.174, hint: "ベンチのうらを みてみよう！" },
+    rio: { lat: 34.955, lng: 137.174, hint: "おおきな木の ねもとを さがしてね！" },
+    minato: { lat: 34.955, lng: 137.174, hint: "いしのそばの すきまを チェック！" }
+  }
+};
+
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function playDialClick() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+  gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+}
+function playStampSound() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.14);
+  gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.16);
+}
+function playUnlockSound() {
+  if (!audioCtx) return;
+  [440, 554, 659, 880].forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.08);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime + i * 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.08 + 0.25);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + i * 0.08);
+    osc.stop(audioCtx.currentTime + i * 0.08 + 0.26);
+  });
+}
+function playBeep() {
+  if (!audioCtx || !radarSoundOn) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.frequency.value = 1200;
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// 初期表示
+if (isAdmin) {
+  showScreen("screen-admin");
+  renderAdmin();
+} else if (localStorage.getItem("xmas_aborted") === "1") {
+  showScreen("screen-warning");
+} else {
+  showScreen("screen-promise");
+}
+
+// 約束フロー
+let promiseIdx = 0;
+const promiseText = document.getElementById("promise-text");
+const promiseProgress = document.getElementById("promise-progress");
+function updatePromise() {
+  promiseProgress.textContent = `やくそく ${promiseIdx + 1} / 4`;
+  promiseText.textContent = PROMISES[promiseIdx];
+}
+updatePromise();
+
+document.getElementById("btn-promise-yes").onclick = () => {
+  initAudio();
+  promiseIdx++;
+  if (promiseIdx < PROMISES.length) {
+    updatePromise();
+  } else {
+    document.getElementById("promise-step-box").style.display = "none";
+    document.getElementById("contract-box").style.display = "block";
+  }
+};
+document.getElementById("btn-promise-no").onclick = () => {
+  localStorage.setItem("xmas_aborted", "1");
+  update(roomRef, { missionAborted: true, abortedBy: player });
+  showScreen("screen-warning");
+};
+
+// 10回連続タップ解除
+let warnTap = 0, warnTimer = null;
+document.getElementById("warning-tap-title").onclick = () => {
+  warnTap++;
+  clearTimeout(warnTimer);
+  warnTimer = setTimeout(() => warnTap = 0, 2000);
+  if (warnTap >= 10) {
+    warnTap = 0;
+    localStorage.removeItem("xmas_aborted");
+    update(roomRef, { missionAborted: false, abortedBy: "" });
+    location.reload();
+  }
+};
+
+document.getElementById("btn-stamp").onclick = () => {
+  initAudio();
+  playStampSound();
+  document.getElementById("stamp-mark").classList.add("stamped");
+  document.getElementById("btn-stamp").style.display = "none";
+  document.getElementById("btn-after-stamp").style.display = "inline-flex";
+};
+document.getElementById("btn-after-stamp").onclick = () => {
+  updateCharUI();
+  showScreen("screen-start");
+};
+
+// キャラ選択
+function updateCharUI() {
+  document.querySelectorAll(".char-btn").forEach(b => {
+    b.classList.toggle("selected", b.dataset.char === player);
+  });
+  ["nagisa", "rio", "minato"].forEach(k => {
+    document.getElementById(`dial-col-${k}`).classList.toggle("mine", k === player);
+  });
+  document.getElementById("puzzle-badge").textContent = PUZZLES[player].badge;
+  document.getElementById("puzzle-body").innerHTML = PUZZLES[player].html;
+}
+document.querySelectorAll(".char-btn").forEach(b => {
+  b.onclick = () => { player = b.dataset.char; updateCharUI(); };
+});
+updateCharUI();
+
+document.getElementById("btn-to-story").onclick = () => { initAudio(); showScreen("screen-story"); };
+document.getElementById("btn-to-puzzle").onclick = () => showScreen("screen-puzzle");
+document.getElementById("btn-to-lock").onclick = () => {
+  showScreen("screen-lock");
+  renderLock();
+};
+
+// 問題見返しモーダル
+document.getElementById("btn-review-puzzle").onclick = () => {
+  document.getElementById("modal-title").textContent = PUZZLES[player].badge;
+  document.getElementById("modal-body").innerHTML = PUZZLES[player].html;
+  document.getElementById("puzzle-modal").classList.add("show");
+};
+document.getElementById("btn-close-modal").onclick = () => {
+  document.getElementById("puzzle-modal").classList.remove("show");
+};
+
+// ダイヤル操作
+document.querySelectorAll(".dial-arrow").forEach(btn => {
+  btn.onclick = () => {
+    initAudio();
+    const who = btn.dataset.dial;
+    const dir = Number(btn.dataset.dir);
+    const cur = roomState.dials?.[who] ?? 0;
+    const next = (cur + dir + 10) % 10;
+    playDialClick();
+    set(ref(db, `room/dials/${who}`), next);
+  };
+});
+
+// 長押し解除ロジック
+const holdBtn = document.getElementById("btn-hold-unlock");
+const holdGauge = document.getElementById("hold-gauge");
+let holdTimer = null, holdStart = 0;
+
+function setHolding(val) {
+  initAudio();
+  holdBtn.classList.toggle("pressing", val);
+  set(ref(db, `room/holding/${player}`), val);
+}
+holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); setHolding(true); });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => {
+  holdBtn.addEventListener(ev, () => setHolding(false));
+});
+
+function checkAllHolding() {
+  const sim = document.getElementById("chk-sim-others").checked;
+  const h = roomState.holding || {};
+  ["nagisa", "rio", "minato"].forEach(k => {
+    const active = h[k] || (sim && k !== player && h[player]);
+    document.getElementById(`pill-${k}`).classList.toggle("active", !!active);
+  });
+  const allOn = sim ? !!h[player] : (h.nagisa && h.rio && h.minato);
+  if (allOn && !roomState.unlocked) {
+    if (!holdTimer) {
+      holdStart = Date.now();
+      holdTimer = setInterval(() => {
+        const pct = Math.min(100, ((Date.now() - holdStart) / 3000) * 100);
+        holdGauge.style.width = pct + "%";
+        if (pct >= 100) {
+          clearInterval(holdTimer); holdTimer = null;
+          set(ref(db, "room/unlocked"), true);
+        }
+      }, 50);
+    }
+  } else {
+    clearInterval(holdTimer); holdTimer = null;
+    if (!roomState.unlocked) holdGauge.style.width = "0%";
+  }
+}
+
+function renderLock() {
+  const d = roomState.dials || { nagisa: 0, rio: 0, minato: 0 };
+  ["nagisa", "rio", "minato"].forEach(k => {
+    document.getElementById(`dial-val-${k}`).textContent = d[k] ?? 0;
+  });
+  const allCorrect = d.nagisa === ANSWERS.nagisa && d.rio === ANSWERS.rio && d.minato === ANSWERS.minato;
+  ["nagisa", "rio", "minato"].forEach(k => {
+    document.getElementById(`led-${k}`).classList.toggle("on", allCorrect);
+  });
+  document.getElementById("hold-area").classList.toggle("show", allCorrect && !roomState.unlocked);
+  if (allCorrect) checkAllHolding();
+}
+
+// Firebase リアルタイム監視
+onValue(roomRef, snap => {
+  const data = snap.val();
+  if (data) roomState = { ...roomState, ...data };
+
+  if (!isAdmin) {
+    if (roomState.missionAborted) {
+      localStorage.setItem("xmas_aborted", "1");
+      showScreen("screen-warning");
+      return;
+    }
+    if (document.getElementById("screen-lock").classList.contains("active")) {
+      renderLock();
+    }
+    if (roomState.unlocked && document.getElementById("screen-lock").classList.contains("active")) {
+      playUnlockSound();
+      document.getElementById("lock-shackle").style.transform = "translateY(-18px)";
+      setTimeout(() => {
+        showScreen("screen-radar");
+        startRadar();
+      }, 900);
+    }
+  }
+});
+
+// レーダー処理
+let radarZoom = 40, radarSoundOn = true, simMode = false, beepTimer = null, watchId = null;
+document.querySelectorAll(".zoom-btn").forEach(b => {
+  b.onclick = () => {
+    radarZoom = Number(b.dataset.zoom);
+    document.querySelectorAll(".zoom-btn").forEach(x => x.classList.toggle("active", x === b));
+  };
+});
+document.getElementById("btn-sound-toggle").onclick = e => {
+  radarSoundOn = !radarSoundOn;
+  e.target.textContent = radarSoundOn ? "🔊 せっきん音：ON" : "🔇 せっきん音：OFF";
+};
+document.getElementById("btn-sim-toggle").onclick = () => {
+  simMode = !simMode;
+  document.getElementById("sim-panel").style.display = simMode ? "block" : "none";
+  if (simMode) updateSimRadar();
+};
+function updateRadarUI(dist, bearingDeg) {
+  document.getElementById("radar-dist").textContent = `${Math.round(dist)} m`;
+  const ratio = Math.min(1, dist / radarZoom);
+  const r = ratio * 44;
+  const rad = (bearingDeg - 90) * Math.PI / 180;
+  document.getElementById("radar-dot").style.left = `${50 + r * Math.cos(rad)}%`;
+  document.getElementById("radar-dot").style.top = `${50 + r * Math.sin(rad)}%`;
+
+  const hintBox = document.getElementById("final-hint-box");
+  if (dist <= 8) {
+    const hint = roomState.presents?.[player]?.hint || "ちかくを よく さがしてね！";
+    hintBox.textContent = `🎁 さいごのヒント：${hint}`;
+    hintBox.classList.add("show");
+  } else {
+    hintBox.classList.remove("show");
+  }
+
+  clearInterval(beepTimer);
+  const interval = dist < 5 ? 180 : dist < 15 ? 400 : dist < 35 ? 800 : 1400;
+  beepTimer = setInterval(playBeep, interval);
+}
+function updateSimRadar() {
+  const d = Number(document.getElementById("sim-dist").value);
+  const deg = Number(document.getElementById("sim-deg").value);
+  document.getElementById("sim-dist-val").textContent = d;
+  document.getElementById("sim-deg-val").textContent = deg;
+  document.getElementById("radar-status").textContent = "屋内テストモード中";
+  updateRadarUI(d, deg);
+}
+document.getElementById("sim-dist").oninput = updateSimRadar;
+document.getElementById("sim-deg").oninput = updateSimRadar;
+
+function calcDist(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function calcBearing(lat1, lon1, lat2, lon2) {
+  const y = Math.sin((lon2-lon1)*Math.PI/180) * Math.cos(lat2*Math.PI/180);
+  const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) - Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function startRadar() {
+  document.getElementById("radar-title").textContent = `${NAMES[player]}の プレゼントレーダー`;
+  if (watchId !== null) return;
+  if (!navigator.geolocation) {
+    document.getElementById("radar-status").textContent = "GPSが つかえません（屋内テストを使ってね）";
+    return;
+  }
+  watchId = navigator.geolocation.watchPosition(pos => {
+    if (simMode) return;
+    const t = roomState.presents?.[player] || { lat: 34.955, lng: 137.174 };
+    const dist = calcDist(pos.coords.latitude, pos.coords.longitude, t.lat, t.lng);
+    const deg = calcBearing(pos.coords.latitude, pos.coords.longitude, t.lat, t.lng);
+    document.getElementById("radar-status").textContent = `GPS せいど: ±${Math.round(pos.coords.accuracy)}m`;
+    updateRadarUI(dist, deg);
+  }, () => {
+    document.getElementById("radar-status").textContent = "いち情報を きょか してね！";
+  }, { enableHighAccuracy: true, maximumAge: 1000 });
+}
+
+// 管理者モード
+function renderAdmin() {
+  const wrap = document.getElementById("admin-cards");
+  const base = location.href.split("?")[0];
+  wrap.innerHTML = ["nagisa", "rio", "minato"].map(k => {
+    const p = roomState.presents?.[k] || { lat: "", lng: "", hint: "" };
+    const url = `${base}?player=${k}`;
+    return `
+      <div class="card" style="text-align:left;">
+        <h2 style="color:var(--gold);margin-top:0;">${NAMES[k]} の宝</h2>
+        <button class="btn btn-primary" onclick="window.getGps('${k}')">📍 現在のGPSを取得</button>
+        <label class="admin-label">緯度 (lat)</label>
+        <input class="admin-input" id="adm-lat-${k}" value="${p.lat}">
+        <label class="admin-label">経度 (lng)</label>
+        <input class="admin-input" id="adm-lng-${k}" value="${p.lng}">
+        <label class="admin-label">最終ヒント（8m以下で表示）</label>
+        <input class="admin-input" id="adm-hint-${k}" value="${p.hint}">
+        <button class="btn btn-ok" onclick="window.savePresent('${k}')">Firebaseに保存</button>
+        <div class="url-copy">${url}</div>
+      </div>
+    `;
+  }).join("");
+}
+window.getGps = (k) => {
+  navigator.geolocation.getCurrentPosition(pos => {
+    document.getElementById(`adm-lat-${k}`).value = pos.coords.latitude.toFixed(6);
+    document.getElementById(`adm-lng-${k}`).value = pos.coords.longitude.toFixed(6);
+  }, () => alert("GPS取得に失敗しました。位置情報を許可してください。"), { enableHighAccuracy: true });
+};
+window.savePresent = (k) => {
+  const lat = Number(document.getElementById(`adm-lat-${k}`).value);
+  const lng = Number(document.getElementById(`adm-lng-${k}`).value);
+  const hint = document.getElementById(`adm-hint-${k}`).value;
+  set(ref(db, `room/presents/${k}`), { lat, lng, hint }).then(() => alert(`${NAMES[k]}の宝を保存しました！`));
+};
+document.getElementById("btn-admin-clear-warn").onclick = () => {
+  update(roomRef, { missionAborted: false, abortedBy: "" }).then(() => alert("WARNING解除しました！"));
+};
+document.getElementById("btn-admin-reset-game").onclick = () => {
+  update(roomRef, {
+    dials: { nagisa: 0, rio: 0, minato: 0 },
+    holding: { nagisa: false, rio: false, minato: false },
+    unlocked: false
+  }).then(() => alert("ゲームをリセットしました！"));
+};
+</script>
+</body>
+</html>
