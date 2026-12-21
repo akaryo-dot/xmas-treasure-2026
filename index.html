@@ -771,7 +771,13 @@ onValue(roomRef, snap => {
       localStorage.setItem("xmas_aborted", "1");
       showScreen("screen-warning");
       return;
+    } else if (localStorage.getItem("xmas_aborted") === "1") {
+      // 親の「WARNINGロック解除」を受け取ったら端末の記録も消して復帰する
+      localStorage.removeItem("xmas_aborted");
+      showScreen("screen-promise");
+      return;
     }
+
     if (document.getElementById("screen-lock").classList.contains("active")) {
       renderLock();
     }
