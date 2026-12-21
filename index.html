@@ -263,6 +263,20 @@
 </head>
 <body>
 
+<!-- -1. 一番最初の「音を出してあそんでね」画面 -->
+<section id="screen-audio-intro" class="app-screen">
+  <span class="badge">CHRISTMAS 2026</span>
+  <h1>サンタからの<br>クリスマス たからさがし</h1>
+  <div class="card">
+    <p style="font-size:20px;font-weight:bold;color:var(--gold);">🔊 音を出してあそんでね！</p>
+    <p style="font-size:14px;color:var(--muted);">
+      スマホの マナーモードを かいじょして、<br>
+      音を 大きめに してね。
+    </p>
+    <button class="btn btn-primary" id="btn-audio-start">はじめる（音をオンにする）</button>
+  </div>
+</section>
+
 <!-- 0. やくそくごと -->
 <section id="screen-promise" class="app-screen">
   <span class="badge">クリスマス ミッション</span>
@@ -312,12 +326,6 @@
 <section id="screen-start" class="app-screen">
   <span class="badge">CHRISTMAS 2026</span>
   <h1>サンタからの<br>クリスマス たからさがし</h1>
-  <div class="card">
-    <p style="font-weight:bold;color:var(--gold);">🔊 音を出してあそんでね！</p>
-    <p style="font-size:13px;color:var(--muted);">
-      スマホのマナーモードを かいじょして、<br>音を 大きめに してね。
-    </p>
-  </div>
   <div class="card">
     <div id="char-select-box">
       <p style="font-size:14px;margin-bottom:6px;">きみの 名前を えらんでね</p>
@@ -648,8 +656,15 @@ if (isAdmin) {
 } else if (localStorage.getItem("xmas_aborted") === "1") {
   showScreen("screen-warning");
 } else {
-  showScreen("screen-promise");
+  showScreen("screen-audio-intro");
 }
+
+// 一番最初の「はじめる」ボタンで音を有効化して、やくそくごと画面へ
+document.getElementById("btn-audio-start").onclick = () => {
+  initAudio();
+  playDialClick();
+  showScreen("screen-promise");
+};
 
 // iPhone対策：WARNING画面タップで音を有効化＆サイレン開始
 document.getElementById("screen-warning").addEventListener("pointerdown", () => {
