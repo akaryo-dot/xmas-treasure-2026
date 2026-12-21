@@ -594,6 +594,36 @@ function playBeep() {
   osc.start(); osc.stop(audioCtx.currentTime + 0.06);
 }
 
+let warningSoundTimer = null;
+function startWarningSound() {
+  if (!audioCtx || warningSoundTimer) return;
+  const playSiren = () => {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.linearRampToValueAtTime(880, now + 0.35);
+    osc.frequency.linearRampToValueAtTime(620, now + 0.7);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
+    gain.gain.setValueAtTime(0.18, now + 0.65);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.76);
+  };
+  playSiren();
+  warningSoundTimer = setInterval(playSiren, 900);
+}
+function stopWarningSound() {
+  if (warningSoundTimer) {
+    clearInterval(warningSoundTimer);
+    warningSoundTimer = null;
+  }
+}
+
 function showScreen(id) {
   document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
@@ -608,6 +638,12 @@ if (isAdmin) {
 } else {
   showScreen("screen-promise");
 }
+
+// iPhone対策：WARNING画面タップで音を有効化＆サイレン開始
+document.getElementById("screen-warning").addEventListener("pointerdown", () => {
+  initAudio();
+  startWarningSound();
+});
 
 // 約束フロー
 let promiseIdx = 0;
@@ -630,9 +666,11 @@ document.getElementById("btn-promise-yes").onclick = () => {
   }
 };
 document.getElementById("btn-promise-no").onclick = () => {
+  initAudio();
   localStorage.setItem("xmas_aborted", "1");
   update(roomRef, { missionAborted: true, abortedBy: player });
   showScreen("screen-warning");
+  startWarningSound();
 };
 
 // 10回連続タップ解除
@@ -643,6 +681,7 @@ document.getElementById("warning-tap-title").onclick = () => {
   warnTimer = setTimeout(() => warnTap = 0, 2000);
   if (warnTap >= 10) {
     warnTap = 0;
+    stopWarningSound();
     localStorage.removeItem("xmas_aborted");
     update(roomRef, { missionAborted: false, abortedBy: "" });
     location.reload();
@@ -770,10 +809,12 @@ onValue(roomRef, snap => {
     if (roomState.missionAborted) {
       localStorage.setItem("xmas_aborted", "1");
       showScreen("screen-warning");
+      startWarningSound();
       return;
     } else if (localStorage.getItem("xmas_aborted") === "1") {
       // 親の「WARNINGロック解除」を受け取ったら端末の記録も消して復帰する
       localStorage.removeItem("xmas_aborted");
+      stopWarningSound();
       showScreen("screen-promise");
       return;
     }
