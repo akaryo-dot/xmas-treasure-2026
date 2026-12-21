@@ -16,7 +16,12 @@
     --text: #f1faee;
     --muted: #a8b2d1;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
   html, body {
     margin: 0; padding: 0; min-height: 100%;
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -200,6 +205,9 @@
     color: #fff; font-size: 19px; font-weight: 900;
     touch-action: none; cursor: pointer;
     box-shadow: 0 8px 24px rgba(230,57,70,0.45);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .hold-btn.pressing { transform: scale(0.97); filter: brightness(1.15); }
   .hold-status { display: flex; justify-content: space-around; margin: 10px 0; font-size: 13px; }
@@ -255,10 +263,18 @@
   .modal-bg.show { display: flex; }
   .modal-card { background: #1c2541; border: 2px solid var(--gold); border-radius: 18px; padding: 20px; max-width: 400px; width: 100%; text-align: left; }
 
-  /* 管理者 */
-  .admin-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin: 4px 0 8px; }
+  /* 管理者（入力欄は文字選択・入力を許可） */
+  .admin-input {
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 14px; margin: 4px 0 8px;
+    -webkit-user-select: text; user-select: text;
+  }
   .admin-label { display: block; text-align: left; font-size: 12px; color: var(--gold); font-weight: bold; margin-top: 6px; }
-  .url-copy { font-size: 11px; word-break: break-all; background: #0f172a; padding: 8px; border-radius: 8px; text-align: left; color: #93c5fd; margin: 6px 0; }
+  .url-copy {
+    font-size: 11px; word-break: break-all; background: #0f172a; padding: 8px;
+    border-radius: 8px; text-align: left; color: #93c5fd; margin: 6px 0;
+    -webkit-user-select: text; user-select: text;
+  }
 </style>
 </head>
 <body>
@@ -348,7 +364,7 @@
     <p>
       メリークリスマス！<br>
       りょうくんから、みなとくん・りおちゃん・なぎさちゃんの 3人に プレゼントを よういしたよ！<br><br>
-      プレゼントの 場所を おしえる<b>『プレゼントレーダー』</b>には、つよい <b>カギの ロック</b>を かけてあるんだ。<br><br>
+      プレゼントの 場所を おしえる<b>『プレゼントレーダー』</b>には、つよい <b>カギの ロック</b>が かけてあるんだ。<br><br>
       ロックを かいじょするには、3人それぞれの なぞときで でた<b>『答えの 数字』</b>が ぜんぶ そろう 必要が ある！<br>
       ひとりでも 欠けると ロックは ひらかないよ。<br><br>
       3人で 力を あわせて、なぞときに ちょうせんしてね！
@@ -524,7 +540,7 @@ const PUZZLES = {
     badge: "なぎさ のミッション",
     html: "そりを ひく トナカイたちが、まっすぐ 1れつに ならんでいるよ。<br><br>・あかい はなの トナカイは、<b>まえから 3ばんめ</b><br>・<b>うしろから かぞえても 5ばんめ</b><br><br>トナカイは ぜんぶで <b>なんびき</b> ならんでいるかな？<br><small style='color:#a8b2d1'>（※赤い鼻のトナカイを2回かぞえないでね！）</small>"
   },
-   rio: {
+  rio: {
     badge: "りお のミッション",
     html: "<b>【ミッション：まざったプレゼントの箱を特定せよ！】</b><br>テーブルの上に、1番・2番・3番・4番の番号がふられた4つの箱がならんでいるよ。<br>中には <b>「えほん」「ゲーム」「ぬいぐるみのクマ」「くつ」</b> の4つが1つずつ入っているよ。<br><br><b>＜手がかり＞</b><br>・「ゲーム」 は、1ばん か 2ばん の箱に入っている。<br>・「えほん」 は、「くつ」 の すぐ右どなり の箱に入っている。<br>・「ぬいぐるみのクマ」 は、4ばん の箱に入っている。<br>・「ゲーム」 のすぐ左どなりには、なにもない（＝1ばん左にある）。<br><br><b>問題：</b><br>4つの箱の中身をぜんぶ当ててみてね！<br><b>「えほん」 が入っているのは、なんばんの箱かな？</b>"
   },
@@ -784,6 +800,7 @@ function setHolding(val) {
   set(ref(db, `room/holding/${player}`), val);
 }
 holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); setHolding(true); });
+holdBtn.addEventListener("contextmenu", e => e.preventDefault());
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => {
   holdBtn.addEventListener(ev, () => setHolding(false));
 });
