@@ -619,7 +619,7 @@
   </div>
 </section>
 
-<!-- 4. プレゼントレーダー（ドラゴンレーダー風・2点同時表示） -->
+<!-- 4. プレゼントレーダー（ドラゴンレーダー風・2点同時表示＋コンパス連動） -->
 <section id="screen-radar" class="app-screen">
   <span class="radar-badge">PRESENT RADAR</span>
   <h1 id="radar-title" style="margin:2px 0 4px;">プレゼントレーダー</h1>
@@ -648,6 +648,8 @@
   </div>
 
   <div id="radar-status" style="font-size:12px;color:var(--muted);margin-bottom:6px;">GPSを さがしています…</div>
+
+  <button class="btn btn-sub" id="btn-compass-on" style="width:auto;margin:4px 0 8px;">🧭 コンパス（むき）をオンにする</button>
 
   <div class="hint-box" id="final-hint-box"></div>
 
@@ -834,7 +836,7 @@ function getPlayerPresents(who) {
 let audioCtx = null;
 function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 }
 function playDialClick() {
   if (!audioCtx) return;
@@ -887,8 +889,13 @@ function playBeep() {
 
 let warningSoundTimer = null;
 function startWarningSound() {
+  initAudio();
   if (!audioCtx || warningSoundTimer) return;
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
   const playSiren = () => {
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -932,6 +939,13 @@ if (isAdmin) {
 
 document.getElementById("btn-audio-start").onclick = () => {
   initAudio();
+  // 無音バッファを1フレーム再生してiOSの音声自動再生制限を確実に解除
+  const buf = audioCtx.createBuffer(1, 1, 22050);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  src.connect(audioCtx.destination);
+  src.start(0);
+
   playDialClick();
   showScreen("screen-promise");
 };
@@ -1015,8 +1029,13 @@ updateCharUI();
 document.getElementById("btn-to-story").onclick = () => { initAudio(); showScreen("screen-story"); };
 document.getElementById("btn-to-puzzle").onclick = () => showScreen("screen-puzzle");
 document.getElementById("btn-to-lock").onclick = () => {
-  showScreen("screen-lock");
-  renderLock();
+  if (roomState.unlocked) {
+    showScreen("screen-radar");
+    startRadar();
+  } else {
+    showScreen("screen-lock");
+    renderLock();
+  }
 };
 
 // 問題見返しモーダル
@@ -1096,6 +1115,8 @@ function renderLock() {
 }
 
 // Firebase リアルタイム監視
+let isTransitioningToRadar = false;
+
 onValue(roomRef, snap => {
   const data = snap.val();
   if (data) roomState = { ...roomState, ...data };
@@ -1118,15 +1139,18 @@ onValue(roomRef, snap => {
 
   if (document.getElementById("screen-lock").classList.contains("active")) {
     renderLock();
+    if (roomState.unlocked && !isTransitioningToRadar) {
+      isTransitioningToRadar = true;
+      playUnlockSound();
+      document.getElementById("lock-shackle").style.transform = "translateY(-18px)";
+      setTimeout(() => {
+        showScreen("screen-radar");
+        startRadar();
+        isTransitioningToRadar = false;
+      }, 900);
+    }
   }
-  if (roomState.unlocked && document.getElementById("screen-lock").classList.contains("active")) {
-    playUnlockSound();
-    document.getElementById("lock-shackle").style.transform = "translateY(-18px)";
-    setTimeout(() => {
-      showScreen("screen-radar");
-      startRadar();
-    }, 900);
-  }
+
   if (document.getElementById("screen-radar").classList.contains("active")) {
     refreshRadarFromLatest();
   }
@@ -1139,6 +1163,55 @@ let radarZoom = ZOOM_LEVELS[zoomIdx];
 let radarSoundOn = true, simMode = false, beepTimer = null, watchId = null;
 let lastGpsPos = null;
 let currentClosestKey = null;
+
+// コンパス（スマホの向き）連動
+let deviceHeading = 0;
+let compassEnabled = false;
+
+function handleOrientation(e) {
+  let heading = null;
+  if (typeof e.webkitCompassHeading === "number") {
+    heading = e.webkitCompassHeading;
+  } else if (e.alpha !== null) {
+    heading = (360 - e.alpha) % 360;
+  }
+  if (heading !== null) {
+    deviceHeading = heading;
+    if (document.getElementById("screen-radar").classList.contains("active")) {
+      refreshRadarFromLatest();
+    }
+  }
+}
+
+async function enableCompass() {
+  if (compassEnabled) return;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res === "granted") {
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        compassEnabled = true;
+        const btn = document.getElementById("btn-compass-on");
+        if (btn) { btn.textContent = "🧭 コンパス：ON（むきにれんどう中）"; btn.disabled = true; }
+      } else {
+        alert("コンパスが許可されませんでした。スマホの設定から Safari のモーションと画面の向きを許可してね。");
+      }
+    } else if ("DeviceOrientationEvent" in window) {
+      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.addEventListener("deviceorientation", handleOrientation, true);
+      compassEnabled = true;
+      const btn = document.getElementById("btn-compass-on");
+      if (btn) { btn.textContent = "🧭 コンパス：ON（むきにれんどう中）"; btn.disabled = true; }
+    }
+  } catch (err) {
+    console.warn("Compass error:", err);
+  }
+}
+
+document.getElementById("btn-compass-on").onclick = () => {
+  initAudio();
+  enableCompass();
+};
 
 document.getElementById("btn-radar-zoom").onclick = () => {
   initAudio();
@@ -1267,8 +1340,8 @@ function refreshRadarFromLatest() {
     document.getElementById("sim-deg2-val").textContent = deg2;
     document.getElementById("radar-status").textContent = "屋内テストモード中";
     renderRadarTargets([
-      { ...list[0], dist: d1, deg: deg1 },
-      { ...list[1], dist: d2, deg: deg2 }
+      { ...list[0], dist: d1, deg: (deg1 - deviceHeading + 360) % 360 },
+      { ...list[1], dist: d2, deg: (deg2 - deviceHeading + 360) % 360 }
     ]);
     return;
   }
@@ -1277,7 +1350,7 @@ function refreshRadarFromLatest() {
   const targets = list.map(t => ({
     ...t,
     dist: calcDist(lastGpsPos.coords.latitude, lastGpsPos.coords.longitude, t.lat, t.lng),
-    deg: calcBearing(lastGpsPos.coords.latitude, lastGpsPos.coords.longitude, t.lat, t.lng)
+    deg: (calcBearing(lastGpsPos.coords.latitude, lastGpsPos.coords.longitude, t.lat, t.lng) - deviceHeading + 360) % 360
   }));
   document.getElementById("radar-status").textContent = `GPS せいど: ±${Math.round(lastGpsPos.coords.accuracy)}m`;
   renderRadarTargets(targets);
