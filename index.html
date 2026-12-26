@@ -41,6 +41,7 @@
     max-width: 480px;
     margin: 0 auto;
     text-align: center;
+    position: relative;
   }
   .app-screen.active { display: flex; }
 
@@ -265,14 +266,6 @@
   .riddle-box b { color: var(--gold); }
 
   /* 宣言ステップ画面 */
-  .declare-card {
-    background: linear-gradient(160deg, rgba(28,37,65,0.96), rgba(15,23,42,0.98));
-    border: 2px solid var(--gold);
-    border-radius: 20px;
-    padding: 22px 18px;
-    width: 100%;
-    box-shadow: 0 0 28px rgba(255, 209, 102, 0.18);
-  }
   .declare-msg {
     font-size: 18px;
     line-height: 1.9;
@@ -281,29 +274,87 @@
     margin: 10px 0 14px;
   }
 
-  /* 金メダルクリア画面 */
+  /* 雪＋サンタクロース クリア画面 */
+  #screen-clear {
+    overflow: hidden;
+    background: radial-gradient(circle at top, #1b3a6b 0%, #09152b 65%, #050a14 100%);
+    max-width: 100%;
+  }
+  #snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+    display: none;
+  }
+  #snow-layer.show { display: block; }
+  .snowflake {
+    position: absolute;
+    top: -12px;
+    color: #fff;
+    font-size: 14px;
+    opacity: 0.9;
+    user-select: none;
+    animation: snowFall linear infinite;
+  }
+  @keyframes snowFall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0.95; }
+    100% { transform: translateY(110vh) translateX(28px) rotate(360deg); opacity: 0.25; }
+  }
   .clear-card {
-    background: linear-gradient(160deg, rgba(28,37,65,0.96), rgba(15,23,42,0.98));
-    border: 3px solid var(--gold);
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(160deg, rgba(28,37,65,0.92), rgba(15,23,42,0.95));
+    border: 2px solid var(--gold);
     border-radius: 22px;
     padding: 26px 20px;
     width: 100%;
-    box-shadow: 0 0 42px rgba(255, 209, 102, 0.35);
+    max-width: 420px;
+    box-shadow: 0 0 42px rgba(255, 209, 102, 0.28);
   }
-  .medal-wrap {
-    margin: 4px auto 12px;
-    animation: medalPop 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  .santa-stage {
+    font-size: 92px;
+    line-height: 1.1;
+    margin: 4px 0 8px;
+    display: inline-block;
+    animation: santaArrive 1.2s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, santaWave 2.2s ease-in-out 1.2s infinite;
   }
-  @keyframes medalPop {
-    0% { opacity: 0; transform: scale(0.3) rotate(-25deg); }
-    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  @keyframes santaArrive {
+    0% { opacity: 0; transform: translateY(-70px) scale(0.4); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .clear-msg {
-    font-size: 20px;
-    line-height: 1.95;
-    font-weight: bold;
-    color: #f8fafc;
-    margin: 12px 0;
+  @keyframes santaWave {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    25% { transform: rotate(-6deg) translateY(-4px); }
+    75% { transform: rotate(6deg) translateY(-4px); }
+  }
+  .speech-bubble {
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 18px;
+    padding: 16px 14px;
+    margin: 12px auto 6px;
+    position: relative;
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.8;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    animation: bubblePop 0.7s ease-out 0.7s both;
+  }
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 12px solid #ffffff;
+  }
+  @keyframes bubblePop {
+    0% { opacity: 0; transform: scale(0.75) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
   }
 
   /* モーダル */
@@ -342,7 +393,6 @@
     display: none;
   }
   .admin-preview.show { display: block; }
-  .admin-label { display: block; text-align: left; font-size: 12px; color: var(--gold); font-weight: bold; margin-top: 6px; }
   .url-copy {
     font-size: 11px; word-break: break-all; background: #0f172a; padding: 8px;
     border-radius: 8px; text-align: left; color: #93c5fd; margin: 10px 0 0;
@@ -351,6 +401,9 @@
 </style>
 </head>
 <body>
+
+<!-- 雪エフェクトレイヤー（クリア画面用） -->
+<div id="snow-layer"></div>
 
 <!-- -1. 一番最初の「音を出してあそんでね」画面 -->
 <section id="screen-audio-intro" class="app-screen">
@@ -514,14 +567,13 @@
   </div>
 </section>
 
-<!-- 4. ミッション進行画面（1つ目ゲット → 2つ目ゲット → りょうくん → ばあば → ママ） -->
+<!-- 4. ミッション進行画面 -->
 <section id="screen-mission" class="app-screen">
   <span class="badge" id="mission-badge">TREASURE HUNT</span>
   <h1 id="mission-title">1つ目の おたから</h1>
   <div class="mission-progress" id="mission-progress-pill">ステップ 1 / 5</div>
 
   <div class="card" id="mission-card-body">
-    <!-- ステップ1・2：写真＋なぞなぞ -->
     <div id="mission-hunt-area">
       <p style="font-size:14px;color:var(--gold);font-weight:bold;margin:0 0 6px;">▼ この写真と おなじものを さがそう！</p>
       <div class="target-photo-wrap" id="hunt-photo-wrap"></div>
@@ -529,7 +581,6 @@
       <button class="btn btn-primary" id="btn-mission-get">🎁 ゲットした！</button>
     </div>
 
-    <!-- ステップ3・4・5：宣言＆ありがとう -->
     <div id="mission-declare-area" style="display:none;">
       <div class="target-photo-wrap" id="declare-photo-wrap" style="display:none;"></div>
       <p class="declare-msg" id="declare-msg-text"></p>
@@ -538,38 +589,16 @@
   </div>
 </section>
 
-<!-- 5. 最終クリア画面（金メダル＆来年も頑張ろう！） -->
+<!-- 5. 最終クリア画面（雪＋サンタクロース） -->
 <section id="screen-clear" class="app-screen">
-  <span class="badge">MISSION COMPLETE!</span>
+  <span class="badge" style="position:relative;z-index:2;">MERRY CHRISTMAS!</span>
   <div class="clear-card">
-    <div class="medal-wrap">
-      <svg width="150" height="170" viewBox="0 0 150 170" xmlns="http://www.w3.org/2000/svg">
-        <!-- リボン -->
-        <polygon points="40,0 70,0 85,78 55,78" fill="#e63946"/>
-        <polygon points="110,0 80,0 65,78 95,78" fill="#d62828"/>
-        <polygon points="40,0 56,0 72,78 55,78" fill="#f25c54" opacity="0.7"/>
-        <!-- メダル外枠 -->
-        <circle cx="75" cy="108" r="54" fill="#d97706"/>
-        <circle cx="75" cy="108" r="49" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="3"/>
-        <circle cx="75" cy="108" r="39" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
-        <!-- 中央の星 -->
-        <polygon points="75,78 83,96 103,98 88,111 92,130 75,120 58,130 62,111 47,98 67,96" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-        <defs>
-          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="50%" stop-color="#facc15"/>
-            <stop offset="100%" stop-color="#ca8a04"/>
-          </linearGradient>
-        </defs>
-      </svg>
+    <div class="santa-stage">🎅</div>
+    <div class="speech-bubble">
+      メリークリスマス！<br>
+      来年も１年頑張ろう！<br>
+      今年はおつかれさま👍
     </div>
-    <h1 style="color:var(--gold);margin:4px 0 8px;">金メダル ゲット！</h1>
-    <p class="clear-msg">
-      ミッション クリア おめでとう！<br>
-      さいごまで よく がんばったね！<br>
-      来年も みんなで いっしょに<br>
-      がんばろう！！
-    </p>
   </div>
 </section>
 
@@ -600,7 +629,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// 長押しメニュー・ダブルタップ拡大・ピンチ拡大を防止（管理者画面の入力欄は除く）
 document.addEventListener("contextmenu", e => {
   if (!e.target.closest(".url-copy, input")) e.preventDefault();
 });
@@ -653,19 +681,19 @@ const PUZZLES = {
   }
 };
 
-// 後半：6つのひらめき暗号
+// 後半：確定した6つのひらめき問題
 const HUNT_RIDDLES = {
   nagisa: {
-    r1: "<b>【ひらめきクイズ ①】</b><br>下の 4つの ことばの <b>□</b> には、ぜんぶ <b>おなじ 1もじ（ひらがな）</b> が はいるよ！<br><br>・<b>□</b> ば<br>・<b>□</b> ら<br>・<b>□</b> れ<br>・う <b>□</b><br><br>その「1もじ」と、<b>「おうち」の いちばん さいしょの もじ</b> と、<b>「こども」の いちばん さいしょの もじ</b> を くっつけた たてもの だ！<br><br>その中でも、<b>「はるに うえるきかい と あきに かるきかい」</b> が おやすみしている ところを さがしてね！",
-    r2: "<b>【ひらめきクイズ ②】</b><br>つぎの 2つを あわせた ばしょに むかおう！<br><br><b>① 「うしろ」の はんたい ＋ 「くち（口）」の なかに 「じゅう（十）」</b><br><small style='color:#a8b2d1'>（ヒント：これは まちの なまえだよ！）</small><br><br><b>② 「パンダが だいすきな みどりの き」の『子ども』を、土から ほりだす ばしょ</b><br><br>①の まちにある、②の ばしょを さがしてみてね！"
+    r1: "<b>【ひらめきクイズ ①】</b><br>下の 3つの ものには、みんな <b>おなじ「色」</b> が ついているよ！<br><br>・<b>いちご</b><br>・<b>りんご</b><br>・<b>しょうぼうしゃ（消防車）</b><br><br>その <b>おなじ色</b> を した、<b>田んぼの 土を たがやす 大きな くるま</b> の 近くを さがしてね！",
+    r2: "<b>【ひらめきクイズ ②】</b><br>パンダが だいすきな、まっすぐ のびる みどりの きは だあれ？<br><br>その きの <b>「子ども」</b> を、土から ほりだす ばしょを さがしてね！"
   },
   rio: {
-    r1: "<b>【ひらめきミッション ①】</b><br>下の 4つの ことばの <b>□</b> には、すべて <b>同じ 1文字（ひらがな）</b> が入るよ！<br><br>・<b>□</b> ば<br>・<b>□</b> ら<br>・<b>□</b> れ<br>・<b>□</b> うこ<br><br>出てきた建物は いくつかあるけれど、今回は <b>「土を掘るときに使う、先が平らで長い棒の道具」</b> が置いてある方を探そう！",
-    r2: "<b>【ひらめきミッション ②】</b><br>次の 2つの 計算を して、<b>地名</b> を 導き出せ！<br><br>① <b>箭 − 竹 ＝ ？</b><br>② <b>町 − 丁 ＝ ？</b><br><br>①と②を合わせた <b>地名</b> にある、<b>一年に一度、黄金の海に変わる場所</b> を探せ！"
+    r1: "<b>【ひらめきミッション ①】</b><br>下の 計算を して、<b>1つの漢字</b> を 導き出せ！<br><br>・<b>「早」</b> の 上に <b>「艹（くさかんむり）」</b> を つける ＝ <b>？</b><br><br>出てきた それを <b>短く切る道具（機械）</b> が、いつも 置いてある ところを探せ！",
+    r2: "<b>【ひらめきミッション ②】</b><br>次の 2つの ヒントから、<b>同じ 1文字の漢字</b> を 見つけ出せ！<br><br>・<b>「町」 − 「丁」 ＝ ？</b><br>・<b>「口（くち）」 の中に 「十（じゅう）」 を入れる ＝ ？</b><br><br>出てきた漢字の、<b>一年に一度、黄金色に変わる場所</b> を探せ！"
   },
   minato: {
     r1: "<b>【Encrypted Location 01】</b><br>次の計算結果から、<b>ある 1文字の漢字</b> を導き出せ。<br><br>・<b>（ 莫 ＋ 土 ） ＝ ？</b><br><small style='color:#a8b2d1'>（参考：「暮」から「日」を取って「土」を足しても同じ漢字になる）</small><br><br>導き出された場所の <b>「周辺」</b> を捜索せよ。",
-    r2: "<b>【Encrypted Location 02】</b><br>下の 4つの 熟語の <b>□</b> には、<b>同じ 1文字の漢字</b> が入る。<br><br>・<b>□</b> 園<br>・<b>□</b> 民<br>・<b>□</b> 館<br>・<b>□</b> 開<br><br>さあ、その <b>□</b> が入る3文字の建物——地域の人が集まるあの場所へ向かえ！"
+    r2: "<b>【Encrypted Location 02】</b><br>次の 3つの条件を満たす ものが置いてある場所を探せ。<br><br>1. <b>2本の線（鎖）</b> で上から吊るされている。<br>2. そこに座って、自分の力で <b>「振り子」</b> のように前後に揺らす。<br>3. 公園の定番といえば、滑り台と… <b>もう1つ</b> は？"
   }
 };
 
@@ -682,7 +710,6 @@ if (hasUrlPlayer) {
   autoMsg.style.display = "block";
 }
 
-// progress: 0=①探索中, 1=②探索中, 2=りょうくんへ, 3=ばあばへ, 4=ママへ, 5=クリア(金メダル)
 let roomState = {
   missionAborted: false,
   dials: { nagisa: 0, rio: 0, minato: 0 },
@@ -768,9 +795,37 @@ function stopWarningSound() {
   if (warningSoundTimer) { clearInterval(warningSoundTimer); warningSoundTimer = null; }
 }
 
+// 雪エフェクト生成
+let snowCreated = false;
+function startSnow() {
+  const layer = document.getElementById("snow-layer");
+  layer.classList.add("show");
+  if (snowCreated) return;
+  snowCreated = true;
+  const flakes = ["❄", "❅", "❆", "・"];
+  for (let i = 0; i < 42; i++) {
+    const el = document.createElement("div");
+    el.className = "snowflake";
+    el.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.fontSize = (10 + Math.random() * 16) + "px";
+    el.style.animationDuration = (4.5 + Math.random() * 5.5) + "s";
+    el.style.animationDelay = (-Math.random() * 10) + "s";
+    layer.appendChild(el);
+  }
+}
+function stopSnow() {
+  document.getElementById("snow-layer").classList.remove("show");
+}
+
 function showScreen(id) {
   document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  if (id === "screen-clear") {
+    startSnow();
+  } else {
+    stopSnow();
+  }
 }
 
 // 初期表示
@@ -957,7 +1012,7 @@ function renderLock() {
   if (allCorrect) checkAllHolding();
 }
 
-// 後半のミッション進行（0:①探索, 1:②探索, 2:りょうくんへ, 3:ばあばへ, 4:ママへ, 5:クリア）
+// 後半のミッション進行
 function getMyPhoto(key) {
   return roomState.photos?.[player]?.[key] || "";
 }
@@ -1008,7 +1063,7 @@ function renderMissionScreen() {
     declareArea.style.display = "block";
     setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p1"));
     document.getElementById("declare-msg-text").innerHTML =
-      "りょうくんのところに<br><b>①のもの</b>を持っていき、わたして、<br><b>来年一年頑張ること</b>を<br>せんげんしよう！";
+      "りょうくんのところに<br><b>①のもの</b>を持っていき、わたして、<br><b>大きな声で１人ずつ</b><br><b>来年一年頑張ること</b>を<br>せんげんしよう！";
     document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
   } else if (step === 3) {
     title.textContent = "ばあばに わたそう！";
@@ -1017,7 +1072,7 @@ function renderMissionScreen() {
     declareArea.style.display = "block";
     setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p2"));
     document.getElementById("declare-msg-text").innerHTML =
-      "ばあばのところに<br><b>②のもの</b>を持っていき、わたして、<br><b>来年も仲良く遊ぶこと</b>を<br>せんげんしよう！";
+      "ばあばのところに<br><b>②のもの</b>を持っていき、わたして、<br><b>大きな声で１人ずつ</b><br><b>来年も仲良く遊ぶこと</b>を<br>せんげんしよう！";
     document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
   } else if (step === 4) {
     title.textContent = "ママに つたえよう！";
@@ -1026,7 +1081,7 @@ function renderMissionScreen() {
     declareArea.style.display = "block";
     document.getElementById("declare-photo-wrap").style.display = "none";
     document.getElementById("declare-msg-text").innerHTML =
-      "自分のママに<br><b style='color:var(--gold);font-size:22px;'>「いつもありがとう」</b><br>と伝えよう！";
+      "自分のママに<br><b>大きな声で１人ずつ</b><br><b style='color:var(--gold);font-size:22px;'>「いつも、ありがとう」</b><br>と伝えよう！";
     document.getElementById("btn-mission-declare").textContent = "言えたよ！";
   }
 }
