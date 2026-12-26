@@ -619,7 +619,7 @@
   </div>
 </section>
 
-<!-- 4. プレゼントレーダー（ドラゴンレーダー風・2点同時表示＋コンパス連動） -->
+<!-- 4. プレゼントレーダー（ドラゴンレーダー風・2点同時表示＋コンパス常時ON） -->
 <section id="screen-radar" class="app-screen">
   <span class="radar-badge">PRESENT RADAR</span>
   <h1 id="radar-title" style="margin:2px 0 4px;">プレゼントレーダー</h1>
@@ -648,8 +648,6 @@
   </div>
 
   <div id="radar-status" style="font-size:12px;color:var(--muted);margin-bottom:6px;">GPSを さがしています…</div>
-
-  <button class="btn btn-sub" id="btn-compass-on" style="width:auto;margin:4px 0 8px;">🧭 コンパス（むき）をオンにする</button>
 
   <div class="hint-box" id="final-hint-box"></div>
 
@@ -922,6 +920,44 @@ function stopWarningSound() {
   }
 }
 
+// コンパス（スマホの向き）常時ON
+let deviceHeading = 0;
+let compassEnabled = false;
+
+function handleOrientation(e) {
+  let heading = null;
+  if (typeof e.webkitCompassHeading === "number") {
+    heading = e.webkitCompassHeading;
+  } else if (e.alpha !== null) {
+    heading = (360 - e.alpha) % 360;
+  }
+  if (heading !== null) {
+    deviceHeading = heading;
+    if (document.getElementById("screen-radar").classList.contains("active")) {
+      refreshRadarFromLatest();
+    }
+  }
+}
+
+async function enableCompass() {
+  if (compassEnabled) return;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res === "granted") {
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        compassEnabled = true;
+      }
+    } else if ("DeviceOrientationEvent" in window) {
+      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.addEventListener("deviceorientation", handleOrientation, true);
+      compassEnabled = true;
+    }
+  } catch (err) {
+    console.warn("Compass error:", err);
+  }
+}
+
 function showScreen(id) {
   document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
@@ -945,6 +981,9 @@ document.getElementById("btn-audio-start").onclick = () => {
   src.buffer = buf;
   src.connect(audioCtx.destination);
   src.start(0);
+
+  // 音声オンと同時にコンパスも常にON（iOSの許可ダイアログ対応）
+  enableCompass();
 
   playDialClick();
   showScreen("screen-promise");
@@ -1164,55 +1203,6 @@ let radarSoundOn = true, simMode = false, beepTimer = null, watchId = null;
 let lastGpsPos = null;
 let currentClosestKey = null;
 
-// コンパス（スマホの向き）連動
-let deviceHeading = 0;
-let compassEnabled = false;
-
-function handleOrientation(e) {
-  let heading = null;
-  if (typeof e.webkitCompassHeading === "number") {
-    heading = e.webkitCompassHeading;
-  } else if (e.alpha !== null) {
-    heading = (360 - e.alpha) % 360;
-  }
-  if (heading !== null) {
-    deviceHeading = heading;
-    if (document.getElementById("screen-radar").classList.contains("active")) {
-      refreshRadarFromLatest();
-    }
-  }
-}
-
-async function enableCompass() {
-  if (compassEnabled) return;
-  try {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      const res = await DeviceOrientationEvent.requestPermission();
-      if (res === "granted") {
-        window.addEventListener("deviceorientation", handleOrientation, true);
-        compassEnabled = true;
-        const btn = document.getElementById("btn-compass-on");
-        if (btn) { btn.textContent = "🧭 コンパス：ON（むきにれんどう中）"; btn.disabled = true; }
-      } else {
-        alert("コンパスが許可されませんでした。スマホの設定から Safari のモーションと画面の向きを許可してね。");
-      }
-    } else if ("DeviceOrientationEvent" in window) {
-      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
-      window.addEventListener("deviceorientation", handleOrientation, true);
-      compassEnabled = true;
-      const btn = document.getElementById("btn-compass-on");
-      if (btn) { btn.textContent = "🧭 コンパス：ON（むきにれんどう中）"; btn.disabled = true; }
-    }
-  } catch (err) {
-    console.warn("Compass error:", err);
-  }
-}
-
-document.getElementById("btn-compass-on").onclick = () => {
-  initAudio();
-  enableCompass();
-};
-
 document.getElementById("btn-radar-zoom").onclick = () => {
   initAudio();
   playDialClick();
@@ -1373,6 +1363,7 @@ function calcBearing(lat1, lon1, lat2, lon2) {
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 function startRadar() {
+  enableCompass();
   document.getElementById("radar-title").textContent = "プレゼントレーダー";
   if (watchId !== null) return;
   if (!navigator.geolocation) {
