@@ -209,9 +209,6 @@
     color: #fff; font-size: 19px; font-weight: 900;
     touch-action: none; cursor: pointer;
     box-shadow: 0 8px 24px rgba(230,57,70,0.45);
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
   }
   .hold-btn.pressing { transform: scale(0.97); filter: brightness(1.15); }
   .hold-status { display: flex; justify-content: space-around; margin: 10px 0; font-size: 13px; }
@@ -220,208 +217,93 @@
   .gauge-bg { width: 100%; height: 14px; background: #111827; border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .gauge-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ffd166, #38b000); transition: width 0.08s linear; }
 
-  /* ドラゴンレーダー風デザイン */
-  .radar-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 16px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    color: #6ee7b7;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 0.08em;
-    margin-bottom: 8px;
-  }
-  .radar-badge::before {
-    content: "";
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 8px #34d399;
-  }
-  .radar-sub {
-    font-size: 12px;
-    color: #cbd5e1;
-    margin: 0 0 12px;
-  }
-  .radar-remain-pill {
+  /* 写真ミッション画面 */
+  .mission-progress {
     display: inline-block;
     padding: 4px 14px;
     border-radius: 999px;
-    background: rgba(255, 209, 102, 0.18);
-    border: 1px solid var(--gold);
-    color: var(--gold);
+    background: rgba(46, 196, 182, 0.16);
+    border: 1px solid var(--ok);
+    color: #6fffe9;
     font-size: 13px;
     font-weight: bold;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
-  .radar-device {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 auto 18px;
-  }
-  .radar-zoom-btn {
-    width: 78px;
-    height: 30px;
-    border: none;
-    border-radius: 10px 10px 0 0;
-    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 65%, #94a3b8 100%);
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    box-shadow: 0 -2px 8px rgba(0,0,0,0.4), inset 0 2px 2px #fff;
-    position: relative;
-    z-index: 2;
-  }
-  .radar-zoom-btn:active {
-    transform: translateY(2px);
-  }
-  .radar-neck {
-    width: 96px;
-    height: 12px;
-    background: linear-gradient(90deg, #64748b, #e2e8f0 30%, #f8fafc 50%, #e2e8f0 70%, #64748b);
-    border-radius: 4px 4px 0 0;
-    margin-top: -1px;
-    position: relative;
-    z-index: 1;
-  }
-  .radar-outer {
-    width: 296px; height: 296px; border-radius: 50%;
-    background: linear-gradient(145deg, #f8fafc 0%, #cbd5e1 35%, #64748b 78%, #94a3b8 100%);
-    padding: 15px;
-    box-shadow:
-      0 18px 40px rgba(0,0,0,0.72),
-      inset 0 3px 6px rgba(255,255,255,0.9),
-      inset 0 -5px 10px rgba(15,23,42,0.55);
-    margin-top: -6px;
-  }
-  .radar-inner-rim {
-    width: 100%; height: 100%; border-radius: 50%;
-    background: #0f172a;
-    padding: 5px;
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.85);
-  }
-  .radar-screen {
-    width: 100%; height: 100%; border-radius: 50%;
-    background:
-      radial-gradient(circle, transparent 34%, rgba(74,222,128,0.28) 34.6%, transparent 35.4%),
-      radial-gradient(circle, transparent 67%, rgba(74,222,128,0.28) 67.6%, transparent 68.4%),
-      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(74,222,128,0.16) 27px, rgba(74,222,128,0.16) 28px),
-      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(74,222,128,0.16) 27px, rgba(74,222,128,0.16) 28px),
-      radial-gradient(circle at center, #0d5c3a 0%, #053521 62%, #021c12 100%);
-    position: relative;
+  .target-photo-wrap {
+    width: 100%;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: inset 0 0 28px rgba(0,0,0,0.75);
-  }
-  .radar-scale-pill {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(2, 44, 34, 0.78);
-    border: 1px solid rgba(74, 222, 128, 0.5);
-    color: #86efac;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 2px 10px;
-    border-radius: 999px;
-    z-index: 3;
-  }
-  .radar-dist-pill {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(2, 44, 34, 0.85);
-    border: 1px solid rgba(250, 204, 21, 0.65);
-    color: #fde047;
-    font-size: 15px;
-    font-weight: 900;
-    padding: 2px 12px;
-    border-radius: 999px;
-    z-index: 3;
-    min-width: 60px;
-  }
-  .radar-me {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: 0; height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 16px solid #ffffff;
-    filter: drop-shadow(0 0 6px rgba(255,255,255,0.9));
-    z-index: 3;
-  }
-  .radar-me::after {
-    content: "";
-    position: absolute;
-    left: -8px; top: 12px;
-    width: 0; height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 4px solid #053521;
-  }
-  .radar-dot {
-    position: absolute; width: 15px; height: 15px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 55%, #ea580c 100%);
-    box-shadow: 0 0 14px #f59e0b, 0 0 24px rgba(251, 191, 36, 0.85);
-    transform: translate(-50%, -50%);
-    animation: ping 1.1s infinite;
-    z-index: 2;
-    display: none;
-  }
-  .radar-dot.show { display: block; }
-  @keyframes ping {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); }
-    50% { transform: translate(-50%, -50%) scale(1.28); }
-  }
-  .radar-legend {
-    display: inline-flex;
+    background: rgba(15, 23, 42, 0.8);
+    border: 2px solid rgba(255, 209, 102, 0.45);
+    margin: 12px 0;
+    min-height: 160px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
-    padding: 10px 22px;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.65);
-    font-size: 13px;
-    font-weight: bold;
-    color: #f8fafc;
-    margin: 4px 0 12px;
   }
-  .legend-dot {
-    display: inline-block;
-    width: 13px; height: 13px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 65%, #d97706);
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
-    vertical-align: -2px;
-    margin-right: 4px;
-  }
-  .hint-box {
-    display: none; background: rgba(56,176,0,0.2); border: 2px solid #70e000;
-    border-radius: 14px; padding: 14px; margin-top: 10px; font-size: 17px; font-weight: bold; color: #d8f3dc;
+  .target-photo-wrap img {
     width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    display: block;
   }
-  .hint-box.show { display: block; }
+  .no-photo-msg {
+    padding: 28px 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .riddle-box {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.85;
+    margin-top: 10px;
+  }
+  .riddle-box b { color: var(--gold); }
 
-  /* クリア画面 */
-  .clear-card {
+  /* 宣言ステップ画面 */
+  .declare-card {
     background: linear-gradient(160deg, rgba(28,37,65,0.96), rgba(15,23,42,0.98));
     border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 22px 18px;
+    width: 100%;
+    box-shadow: 0 0 28px rgba(255, 209, 102, 0.18);
+  }
+  .declare-msg {
+    font-size: 18px;
+    line-height: 1.9;
+    font-weight: bold;
+    color: #f8fafc;
+    margin: 10px 0 14px;
+  }
+
+  /* 金メダルクリア画面 */
+  .clear-card {
+    background: linear-gradient(160deg, rgba(28,37,65,0.96), rgba(15,23,42,0.98));
+    border: 3px solid var(--gold);
     border-radius: 22px;
     padding: 26px 20px;
     width: 100%;
-    box-shadow: 0 0 36px rgba(255, 209, 102, 0.25);
+    box-shadow: 0 0 42px rgba(255, 209, 102, 0.35);
+  }
+  .medal-wrap {
+    margin: 4px auto 12px;
+    animation: medalPop 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  }
+  @keyframes medalPop {
+    0% { opacity: 0; transform: scale(0.3) rotate(-25deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
   }
   .clear-msg {
-    font-size: 18px;
-    line-height: 2;
+    font-size: 20px;
+    line-height: 1.95;
     font-weight: bold;
     color: #f8fafc;
-    margin: 14px 0;
+    margin: 12px 0;
   }
 
   /* モーダル */
@@ -432,7 +314,7 @@
   .modal-bg.show { display: flex; }
   .modal-card { background: #1c2541; border: 2px solid var(--gold); border-radius: 18px; padding: 20px; max-width: 400px; width: 100%; text-align: left; }
 
-  /* 管理者（入力欄は文字選択・入力を許可） */
+  /* 管理者 */
   .admin-sub-box {
     background: rgba(15, 23, 42, 0.55);
     border: 1px solid rgba(255,255,255,0.12);
@@ -440,11 +322,26 @@
     padding: 12px;
     margin-top: 10px;
   }
-  .admin-input {
-    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 14px; margin: 4px 0 8px;
-    -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+  .admin-file-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed #ffd166;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 13px;
+    margin: 6px 0;
   }
+  .admin-preview {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: none;
+  }
+  .admin-preview.show { display: block; }
   .admin-label { display: block; text-align: left; font-size: 12px; color: var(--gold); font-weight: bold; margin-top: 6px; }
   .url-copy {
     font-size: 11px; word-break: break-all; background: #0f172a; padding: 8px;
@@ -540,15 +437,13 @@
     <p>
       メリークリスマス！<br>
       りょうくんから、みなとくん・りおちゃん・なぎさちゃんの 3人に プレゼントを よういしたよ！<br><br>
-      プレゼントの 場所を おしえる<b>『プレゼントレーダー』</b>には、つよい <b>カギの ロック</b>が かけてあるんだ。<br><br>
-      ロックを かいじょするには、3人それぞれの なぞときで でた<b>『答えの 数字』</b>が ぜんぶ そろう 必要が ある！<br>
-      ひとりでも 欠けると ロックは ひらかないよ。<br><br>
-      3人で 力を あわせて、なぞときに ちょうせんしてね！
+      まずは、3人それぞれの なぞときで でた<b>『答えの 数字』</b>を あわせて、<b>カギの ロック</b>を かいじょしよう！<br><br>
+      ロックが あいたら、<b>「写真」と「ひらめきなぞ」</b>を たよりに 2つの おたからを さがしてね！
     </p>
     <div class="steps-box">
       <div class="step-item"><b>1</b>自分の<br>なぞをとく</div>
       <div class="step-item"><b>2</b>3人の数字で<br>カギをあける</div>
-      <div class="step-item"><b>3</b>レーダーで<br>2つさがす！</div>
+      <div class="step-item"><b>3</b>写真となぞで<br>2つゲット！</div>
     </div>
   </div>
   <button class="btn btn-primary" id="btn-to-puzzle">なぞとき スタート！</button>
@@ -619,85 +514,76 @@
   </div>
 </section>
 
-<!-- 4. プレゼントレーダー（ドラゴンレーダー風・2点同時表示＋コンパス常時ON） -->
-<section id="screen-radar" class="app-screen">
-  <span class="radar-badge">PRESENT RADAR</span>
-  <h1 id="radar-title" style="margin:2px 0 4px;">プレゼントレーダー</h1>
-  <p class="radar-sub">上のボタンを押すとズーム（縮尺）が切り替わるよ</p>
-  <div class="radar-remain-pill" id="radar-remain-label">のこりプレゼント：2つ</div>
+<!-- 4. ミッション進行画面（1つ目ゲット → 2つ目ゲット → りょうくん → ばあば → ママ） -->
+<section id="screen-mission" class="app-screen">
+  <span class="badge" id="mission-badge">TREASURE HUNT</span>
+  <h1 id="mission-title">1つ目の おたから</h1>
+  <div class="mission-progress" id="mission-progress-pill">ステップ 1 / 5</div>
 
-  <div class="radar-device">
-    <button class="radar-zoom-btn" id="btn-radar-zoom">ZOOM</button>
-    <div class="radar-neck"></div>
-    <div class="radar-outer">
-      <div class="radar-inner-rim">
-        <div class="radar-screen">
-          <div class="radar-scale-pill" id="radar-scale-label">100m</div>
-          <div class="radar-dot" id="radar-dot-0" style="left:50%;top:32%;"></div>
-          <div class="radar-dot" id="radar-dot-1" style="left:65%;top:62%;"></div>
-          <div class="radar-me"></div>
-          <div class="radar-dist-pill" id="radar-dist">---m</div>
-        </div>
-      </div>
+  <div class="card" id="mission-card-body">
+    <!-- ステップ1・2：写真＋なぞなぞ -->
+    <div id="mission-hunt-area">
+      <p style="font-size:14px;color:var(--gold);font-weight:bold;margin:0 0 6px;">▼ この写真と おなじものを さがそう！</p>
+      <div class="target-photo-wrap" id="hunt-photo-wrap"></div>
+      <div class="riddle-box" id="hunt-riddle-text"></div>
+      <button class="btn btn-primary" id="btn-mission-get">🎁 ゲットした！</button>
     </div>
-  </div>
 
-  <div class="radar-legend">
-    <span><b style="color:#fff;">▲</b> ：きみのいち</span>
-    <span><span class="legend-dot"></span>：プレゼントのいち</span>
-  </div>
-
-  <div id="radar-status" style="font-size:12px;color:var(--muted);margin-bottom:6px;">GPSを さがしています…</div>
-
-  <div class="hint-box" id="final-hint-box"></div>
-
-  <button class="btn btn-primary" id="btn-found-present" style="margin-top:14px;" disabled>🎁 もっとちかづくと おせるよ！</button>
-
-  <div class="btn-row" style="margin-top:10px;">
-    <button class="btn btn-sub" id="btn-sound-toggle">🔊 せっきん音：ON</button>
-    <button class="btn btn-sub" id="btn-sim-toggle">屋内テスト</button>
-  </div>
-
-  <div id="sim-panel" class="card" style="display:none;text-align:left;">
-    <label class="admin-label">テスト距離（宝1）: <span id="sim-dist-val">35</span> m</label>
-    <input type="range" id="sim-dist" min="1" max="100" value="35" style="width:100%;">
-    <label class="admin-label">テスト方角（宝1）: <span id="sim-deg-val">0</span>°</label>
-    <input type="range" id="sim-deg" min="0" max="359" value="0" style="width:100%;">
-    <label class="admin-label">テスト距離（宝2）: <span id="sim-dist2-val">60</span> m</label>
-    <input type="range" id="sim-dist2" min="1" max="100" value="60" style="width:100%;">
-    <label class="admin-label">テスト方角（宝2）: <span id="sim-deg2-val">130</span>°</label>
-    <input type="range" id="sim-deg2" min="0" max="359" value="130" style="width:100%;">
+    <!-- ステップ3・4・5：宣言＆ありがとう -->
+    <div id="mission-declare-area" style="display:none;">
+      <div class="target-photo-wrap" id="declare-photo-wrap" style="display:none;"></div>
+      <p class="declare-msg" id="declare-msg-text"></p>
+      <button class="btn btn-ok" id="btn-mission-declare">わたしたよ！</button>
+    </div>
   </div>
 </section>
 
-<!-- 5. クリアメッセージ画面 -->
+<!-- 5. 最終クリア画面（金メダル＆来年も頑張ろう！） -->
 <section id="screen-clear" class="app-screen">
-  <span class="badge">MISSION CLEAR!</span>
+  <span class="badge">MISSION COMPLETE!</span>
   <div class="clear-card">
-    <div style="font-size:48px;margin-bottom:6px;">🎁🎅</div>
+    <div class="medal-wrap">
+      <svg width="150" height="170" viewBox="0 0 150 170" xmlns="http://www.w3.org/2000/svg">
+        <!-- リボン -->
+        <polygon points="40,0 70,0 85,78 55,78" fill="#e63946"/>
+        <polygon points="110,0 80,0 65,78 95,78" fill="#d62828"/>
+        <polygon points="40,0 56,0 72,78 55,78" fill="#f25c54" opacity="0.7"/>
+        <!-- メダル外枠 -->
+        <circle cx="75" cy="108" r="54" fill="#d97706"/>
+        <circle cx="75" cy="108" r="49" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="3"/>
+        <circle cx="75" cy="108" r="39" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+        <!-- 中央の星 -->
+        <polygon points="75,78 83,96 103,98 88,111 92,130 75,120 58,130 62,111 47,98 67,96" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#ca8a04"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 style="color:var(--gold);margin:4px 0 8px;">金メダル ゲット！</h1>
     <p class="clear-msg">
-      プレゼントゲットおめでとう！<br>
-      みんなが１年間よく頑張ったので<br>
-      ばあば、りょうくんから<br>
-      ごほうびのプレゼントです🎁<br><br>
-      帰ったらばあばに「ありがとう」と伝えよう👍<br>
-      メリークリスマス🎅
+      ミッション クリア おめでとう！<br>
+      さいごまで よく がんばったね！<br>
+      来年も みんなで いっしょに<br>
+      がんばろう！！
     </p>
   </div>
-  <button class="btn btn-sub" id="btn-back-to-radar" style="margin-top:16px;">レーダー画面にもどる</button>
 </section>
 
 <!-- 親専用 管理者モード (?admin=1) -->
 <section id="screen-admin" class="app-screen" style="justify-content:flex-start;">
   <span class="badge">親専用（?admin=1）</span>
-  <h1>宝の場所 登録パネル（1人2地点）</h1>
+  <h1>探すものの写真 登録パネル（1人2枚）</h1>
   <div id="admin-cards" style="width:100%;"></div>
 
   <div class="card">
     <h2 style="font-size:16px;color:var(--gold);">緊急解除・リセット操作</h2>
     <button class="btn btn-primary" id="btn-admin-force-unlock">🔓 緊急開錠（カギのロックを強制解除）</button>
     <button class="btn btn-ok" id="btn-admin-clear-warn">WARNINGロック解除</button>
-    <button class="btn btn-danger" id="btn-admin-reset-game">ダイヤル・長押し・開錠・発見状況をリセット</button>
+    <button class="btn btn-danger" id="btn-admin-reset-game">ダイヤル・開錠・ミッション進捗をリセット</button>
   </div>
 </section>
 
@@ -710,36 +596,20 @@
   </div>
 </div>
 
-<!-- 1つ目発見時の簡易モーダル -->
-<div class="modal-bg" id="one-found-modal">
-  <div class="modal-card" style="text-align:center;">
-    <div style="font-size:42px;">🎉🎁</div>
-    <h2 style="color:var(--gold);margin:8px 0;">1つめ ゲット！</h2>
-    <p style="font-size:16px;font-weight:bold;">
-      おめでとう！<br>
-      のこりは あと <b>1つ</b>！<br>
-      もうひとつの光点を さがしにいこう！
-    </p>
-    <button class="btn btn-primary" id="btn-close-one-found">つぎを さがす！</button>
-  </div>
-</div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// アプリ全体で長押しメニュー・ダブルタップ拡大・ピンチ拡大を防止（管理者画面の入力欄は除く）
+// 長押しメニュー・ダブルタップ拡大・ピンチ拡大を防止（管理者画面の入力欄は除く）
 document.addEventListener("contextmenu", e => {
-  if (!e.target.closest(".admin-input, .url-copy")) e.preventDefault();
+  if (!e.target.closest(".url-copy, input")) e.preventDefault();
 });
 document.addEventListener("gesturestart", e => e.preventDefault());
 let lastTouchEnd = 0;
 document.addEventListener("touchend", e => {
   const now = Date.now();
   if (now - lastTouchEnd <= 300) {
-    if (!e.target.closest(".admin-input, .url-copy, input[type='range']")) {
-      e.preventDefault();
-    }
+    if (!e.target.closest(".url-copy, input")) e.preventDefault();
   }
   lastTouchEnd = now;
 }, { passive: false });
@@ -766,6 +636,8 @@ const PROMISES = [
   "力を あわせて ミッションを クリアすること",
   "あきらめないこと"
 ];
+
+// 前半：3人の南京錠用パズル
 const PUZZLES = {
   nagisa: {
     badge: "なぎさ のミッション",
@@ -778,6 +650,22 @@ const PUZZLES = {
   minato: {
     badge: "みなと のミッション",
     html: "<b>【ミッション：トナカイの座席配置＆暗号解読】</b><br>1号室〜4号室まで、左から順番に並んだ小屋に A・B・C・D の4頭のトナカイが1頭ずつ入っている。<br><br><b>＜手がかり＞</b><br>・A は、一番左（1号室）にも、一番右（4号室）にもいない。<br>・D は、A の すぐ右どなり にいる。<br>・B は、C よりも 右 の部屋にいる。<br><br><b>問題：</b><br>4頭の部屋番号（1〜4）を特定し、次の式を計算せよ。<br><b>（ Aの部屋番号 × Dの部屋番号 ）＋ Bの部屋番号 − Cの部屋番号 ＝ ？</b><br><small style='color:#a8b2d1'>（計算結果が、そのまま 3桁目の数字 になるぞ！）</small>"
+  }
+};
+
+// 後半：6つのひらめき暗号
+const HUNT_RIDDLES = {
+  nagisa: {
+    r1: "<b>【ひらめきクイズ ①】</b><br>下の 4つの ことばの <b>□</b> には、ぜんぶ <b>おなじ 1もじ（ひらがな）</b> が はいるよ！<br><br>・<b>□</b> ば<br>・<b>□</b> ら<br>・<b>□</b> れ<br>・う <b>□</b><br><br>その「1もじ」と、<b>「おうち」の いちばん さいしょの もじ</b> と、<b>「こども」の いちばん さいしょの もじ</b> を くっつけた たてもの だ！<br><br>その中でも、<b>「はるに うえるきかい と あきに かるきかい」</b> が おやすみしている ところを さがしてね！",
+    r2: "<b>【ひらめきクイズ ②】</b><br>つぎの 2つを あわせた ばしょに むかおう！<br><br><b>① 「うしろ」の はんたい ＋ 「くち（口）」の なかに 「じゅう（十）」</b><br><small style='color:#a8b2d1'>（ヒント：これは まちの なまえだよ！）</small><br><br><b>② 「パンダが だいすきな みどりの き」の『子ども』を、土から ほりだす ばしょ</b><br><br>①の まちにある、②の ばしょを さがしてみてね！"
+  },
+  rio: {
+    r1: "<b>【ひらめきミッション ①】</b><br>下の 4つの ことばの <b>□</b> には、すべて <b>同じ 1文字（ひらがな）</b> が入るよ！<br><br>・<b>□</b> ば<br>・<b>□</b> ら<br>・<b>□</b> れ<br>・<b>□</b> うこ<br><br>出てきた建物は いくつかあるけれど、今回は <b>「土を掘るときに使う、先が平らで長い棒の道具」</b> が置いてある方を探そう！",
+    r2: "<b>【ひらめきミッション ②】</b><br>次の 2つの 計算を して、<b>地名</b> を 導き出せ！<br><br>① <b>箭 − 竹 ＝ ？</b><br>② <b>町 − 丁 ＝ ？</b><br><br>①と②を合わせた <b>地名</b> にある、<b>一年に一度、黄金の海に変わる場所</b> を探せ！"
+  },
+  minato: {
+    r1: "<b>【Encrypted Location 01】</b><br>次の計算結果から、<b>ある 1文字の漢字</b> を導き出せ。<br><br>・<b>（ 莫 ＋ 土 ） ＝ ？</b><br><small style='color:#a8b2d1'>（参考：「暮」から「日」を取って「土」を足しても同じ漢字になる）</small><br><br>導き出された場所の <b>「周辺」</b> を捜索せよ。",
+    r2: "<b>【Encrypted Location 02】</b><br>下の 4つの 熟語の <b>□</b> には、<b>同じ 1文字の漢字</b> が入る。<br><br>・<b>□</b> 園<br>・<b>□</b> 民<br>・<b>□</b> 館<br>・<b>□</b> 開<br><br>さあ、その <b>□</b> が入る3文字の建物——地域の人が集まるあの場所へ向かえ！"
   }
 };
 
@@ -794,42 +682,19 @@ if (hasUrlPlayer) {
   autoMsg.style.display = "block";
 }
 
+// progress: 0=①探索中, 1=②探索中, 2=りょうくんへ, 3=ばあばへ, 4=ママへ, 5=クリア(金メダル)
 let roomState = {
   missionAborted: false,
   dials: { nagisa: 0, rio: 0, minato: 0 },
   holding: { nagisa: false, rio: false, minato: false },
   unlocked: false,
-  found: {
-    nagisa: { p1: false, p2: false },
-    rio: { p1: false, p2: false },
-    minato: { p1: false, p2: false }
+  photos: {
+    nagisa: { p1: "", p2: "" },
+    rio: { p1: "", p2: "" },
+    minato: { p1: "", p2: "" }
   },
-  presents: {
-    nagisa: {
-      p1: { lat: 34.955, lng: 137.174, hint: "ベンチのうらを みてみよう！" },
-      p2: { lat: 34.9555, lng: 137.1745, hint: "木のねもとを みてみよう！" }
-    },
-    rio: {
-      p1: { lat: 34.955, lng: 137.174, hint: "おおきな木の ねもとを さがしてね！" },
-      p2: { lat: 34.9555, lng: 137.1745, hint: "いしのうしろを チェック！" }
-    },
-    minato: {
-      p1: { lat: 34.955, lng: 137.174, hint: "いしのそばの すきまを チェック！" },
-      p2: { lat: 34.9555, lng: 137.1745, hint: "てすりのちかくを みてみよう！" }
-    }
-  }
+  progress: { nagisa: 0, rio: 0, minato: 0 }
 };
-
-function getPlayerPresents(who) {
-  const raw = roomState.presents?.[who] || {};
-  const p1 = raw.p1 || (raw.lat !== undefined ? { lat: raw.lat, lng: raw.lng, hint: raw.hint || "" } : { lat: 34.955, lng: 137.174, hint: "" });
-  const p2 = raw.p2 || { lat: p1.lat, lng: p1.lng, hint: "" };
-  const f = roomState.found?.[who] || {};
-  return [
-    { key: "p1", label: "宝1", lat: Number(p1.lat), lng: Number(p1.lng), hint: p1.hint || "", found: !!f.p1 },
-    { key: "p2", label: "宝2", lat: Number(p2.lat), lng: Number(p2.lng), hint: p2.hint || "", found: !!f.p2 }
-  ];
-}
 
 let audioCtx = null;
 function initAudio() {
@@ -874,24 +739,12 @@ function playUnlockSound() {
     osc.stop(audioCtx.currentTime + i * 0.08 + 0.26);
   });
 }
-function playBeep() {
-  if (!audioCtx || !radarSoundOn) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.frequency.value = 1200;
-  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(); osc.stop(audioCtx.currentTime + 0.06);
-}
 
 let warningSoundTimer = null;
 function startWarningSound() {
   initAudio();
   if (!audioCtx || warningSoundTimer) return;
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   const playSiren = () => {
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
@@ -905,57 +758,14 @@ function startWarningSound() {
     gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
     gain.gain.setValueAtTime(0.22, now + 1.2);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 1.38);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 1.38);
   };
   playSiren();
   warningSoundTimer = setInterval(playSiren, 1700);
 }
 function stopWarningSound() {
-  if (warningSoundTimer) {
-    clearInterval(warningSoundTimer);
-    warningSoundTimer = null;
-  }
-}
-
-// コンパス（スマホの向き）常時ON
-let deviceHeading = 0;
-let compassEnabled = false;
-
-function handleOrientation(e) {
-  let heading = null;
-  if (typeof e.webkitCompassHeading === "number") {
-    heading = e.webkitCompassHeading;
-  } else if (e.alpha !== null) {
-    heading = (360 - e.alpha) % 360;
-  }
-  if (heading !== null) {
-    deviceHeading = heading;
-    if (document.getElementById("screen-radar").classList.contains("active")) {
-      refreshRadarFromLatest();
-    }
-  }
-}
-
-async function enableCompass() {
-  if (compassEnabled) return;
-  try {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      const res = await DeviceOrientationEvent.requestPermission();
-      if (res === "granted") {
-        window.addEventListener("deviceorientation", handleOrientation, true);
-        compassEnabled = true;
-      }
-    } else if ("DeviceOrientationEvent" in window) {
-      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
-      window.addEventListener("deviceorientation", handleOrientation, true);
-      compassEnabled = true;
-    }
-  } catch (err) {
-    console.warn("Compass error:", err);
-  }
+  if (warningSoundTimer) { clearInterval(warningSoundTimer); warningSoundTimer = null; }
 }
 
 function showScreen(id) {
@@ -975,16 +785,11 @@ if (isAdmin) {
 
 document.getElementById("btn-audio-start").onclick = () => {
   initAudio();
-  // 無音バッファを1フレーム再生してiOSの音声自動再生制限を確実に解除
   const buf = audioCtx.createBuffer(1, 1, 22050);
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
   src.connect(audioCtx.destination);
   src.start(0);
-
-  // 音声オンと同時にコンパスも常にON（iOSの許可ダイアログ対応）
-  enableCompass();
-
   playDialClick();
   showScreen("screen-promise");
 };
@@ -1069,8 +874,7 @@ document.getElementById("btn-to-story").onclick = () => { initAudio(); showScree
 document.getElementById("btn-to-puzzle").onclick = () => showScreen("screen-puzzle");
 document.getElementById("btn-to-lock").onclick = () => {
   if (roomState.unlocked) {
-    showScreen("screen-radar");
-    startRadar();
+    enterMissionFlow();
   } else {
     showScreen("screen-lock");
     renderLock();
@@ -1100,7 +904,7 @@ document.querySelectorAll(".dial-arrow").forEach(btn => {
   };
 });
 
-// 長押し解除ロジック（本番用：3人全員の同時長押しのみ）
+// 3人同時長押し
 const holdBtn = document.getElementById("btn-hold-unlock");
 const holdGauge = document.getElementById("hold-gauge");
 let holdTimer = null, holdStart = 0;
@@ -1153,14 +957,107 @@ function renderLock() {
   if (allCorrect) checkAllHolding();
 }
 
+// 後半のミッション進行（0:①探索, 1:②探索, 2:りょうくんへ, 3:ばあばへ, 4:ママへ, 5:クリア）
+function getMyPhoto(key) {
+  return roomState.photos?.[player]?.[key] || "";
+}
+function setPhotoBox(el, src) {
+  if (src) {
+    el.innerHTML = `<img src="${src}" alt="さがすもの">`;
+    el.style.display = "flex";
+  } else {
+    el.innerHTML = `<div class="no-photo-msg">（※まだ写真が とうろく されていません）</div>`;
+    el.style.display = "flex";
+  }
+}
+
+function renderMissionScreen() {
+  const step = roomState.progress?.[player] ?? 0;
+  const badge = document.getElementById("mission-badge");
+  const title = document.getElementById("mission-title");
+  const pill = document.getElementById("mission-progress-pill");
+  const huntArea = document.getElementById("mission-hunt-area");
+  const declareArea = document.getElementById("mission-declare-area");
+
+  if (step >= 5) {
+    showScreen("screen-clear");
+    return;
+  }
+
+  showScreen("screen-mission");
+  badge.textContent = `${NAMES[player]} のミッション`;
+
+  if (step === 0) {
+    title.textContent = "1つ目の おたから";
+    pill.textContent = "ステップ 1 / 5";
+    huntArea.style.display = "block";
+    declareArea.style.display = "none";
+    setPhotoBox(document.getElementById("hunt-photo-wrap"), getMyPhoto("p1"));
+    document.getElementById("hunt-riddle-text").innerHTML = HUNT_RIDDLES[player].r1;
+  } else if (step === 1) {
+    title.textContent = "2つ目の おたから";
+    pill.textContent = "ステップ 2 / 5";
+    huntArea.style.display = "block";
+    declareArea.style.display = "none";
+    setPhotoBox(document.getElementById("hunt-photo-wrap"), getMyPhoto("p2"));
+    document.getElementById("hunt-riddle-text").innerHTML = HUNT_RIDDLES[player].r2;
+  } else if (step === 2) {
+    title.textContent = "りょうくんに わたそう！";
+    pill.textContent = "ステップ 3 / 5";
+    huntArea.style.display = "none";
+    declareArea.style.display = "block";
+    setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p1"));
+    document.getElementById("declare-msg-text").innerHTML =
+      "りょうくんのところに<br><b>①のもの</b>を持っていき、わたして、<br><b>来年一年頑張ること</b>を<br>せんげんしよう！";
+    document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
+  } else if (step === 3) {
+    title.textContent = "ばあばに わたそう！";
+    pill.textContent = "ステップ 4 / 5";
+    huntArea.style.display = "none";
+    declareArea.style.display = "block";
+    setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p2"));
+    document.getElementById("declare-msg-text").innerHTML =
+      "ばあばのところに<br><b>②のもの</b>を持っていき、わたして、<br><b>来年も仲良く遊ぶこと</b>を<br>せんげんしよう！";
+    document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
+  } else if (step === 4) {
+    title.textContent = "ママに つたえよう！";
+    pill.textContent = "ステップ 5 / 5";
+    huntArea.style.display = "none";
+    declareArea.style.display = "block";
+    document.getElementById("declare-photo-wrap").style.display = "none";
+    document.getElementById("declare-msg-text").innerHTML =
+      "自分のママに<br><b style='color:var(--gold);font-size:22px;'>「いつもありがとう」</b><br>と伝えよう！";
+    document.getElementById("btn-mission-declare").textContent = "言えたよ！";
+  }
+}
+
+function enterMissionFlow() {
+  renderMissionScreen();
+}
+
+function advanceMission() {
+  initAudio();
+  playUnlockSound();
+  const cur = roomState.progress?.[player] ?? 0;
+  const next = Math.min(5, cur + 1);
+  if (!roomState.progress) roomState.progress = {};
+  roomState.progress[player] = next;
+  set(ref(db, `room/progress/${player}`), next);
+  renderMissionScreen();
+}
+
+document.getElementById("btn-mission-get").onclick = advanceMission;
+document.getElementById("btn-mission-declare").onclick = advanceMission;
+
 // Firebase リアルタイム監視
-let isTransitioningToRadar = false;
+let isTransitioningToMission = false;
 
 onValue(roomRef, snap => {
   const data = snap.val();
   if (data) roomState = { ...roomState, ...data };
 
   if (isAdmin) {
+    updateAdminPreviews();
     return;
   }
 
@@ -1178,291 +1075,123 @@ onValue(roomRef, snap => {
 
   if (document.getElementById("screen-lock").classList.contains("active")) {
     renderLock();
-    if (roomState.unlocked && !isTransitioningToRadar) {
-      isTransitioningToRadar = true;
+    if (roomState.unlocked && !isTransitioningToMission) {
+      isTransitioningToMission = true;
       playUnlockSound();
       document.getElementById("lock-shackle").style.transform = "translateY(-18px)";
       setTimeout(() => {
-        showScreen("screen-radar");
-        startRadar();
-        isTransitioningToRadar = false;
+        enterMissionFlow();
+        isTransitioningToMission = false;
       }, 900);
     }
   }
 
-  if (document.getElementById("screen-radar").classList.contains("active")) {
-    refreshRadarFromLatest();
+  if (document.getElementById("screen-mission").classList.contains("active")) {
+    renderMissionScreen();
   }
 });
 
-// レーダー処理（上のZOOMボタンで 100m → 40m → 15m 切り替え）
-const ZOOM_LEVELS = [100, 40, 15];
-let zoomIdx = 0;
-let radarZoom = ZOOM_LEVELS[zoomIdx];
-let radarSoundOn = true, simMode = false, beepTimer = null, watchId = null;
-let lastGpsPos = null;
-let currentClosestKey = null;
-
-document.getElementById("btn-radar-zoom").onclick = () => {
-  initAudio();
-  playDialClick();
-  zoomIdx = (zoomIdx + 1) % ZOOM_LEVELS.length;
-  radarZoom = ZOOM_LEVELS[zoomIdx];
-  document.getElementById("radar-scale-label").textContent = `${radarZoom}m`;
-  refreshRadarFromLatest();
-};
-
-document.getElementById("btn-close-one-found").onclick = () => {
-  document.getElementById("one-found-modal").classList.remove("show");
-  refreshRadarFromLatest();
-};
-
-document.getElementById("btn-found-present").onclick = () => {
-  initAudio();
-  if (!currentClosestKey) return;
-  playUnlockSound();
-
-  set(ref(db, `room/found/${player}/${currentClosestKey}`), true);
-
-  if (!roomState.found) roomState.found = {};
-  if (!roomState.found[player]) roomState.found[player] = { p1: false, p2: false };
-  roomState.found[player][currentClosestKey] = true;
-
-  const remainCount = getPlayerPresents(player).filter(p => !p.found).length;
-  if (remainCount === 0) {
-    clearInterval(beepTimer);
-    showScreen("screen-clear");
-  } else {
-    document.getElementById("one-found-modal").classList.add("show");
-  }
-};
-
-document.getElementById("btn-back-to-radar").onclick = () => {
-  showScreen("screen-radar");
-  refreshRadarFromLatest();
-};
-
-document.getElementById("btn-sound-toggle").onclick = e => {
-  radarSoundOn = !radarSoundOn;
-  e.target.textContent = radarSoundOn ? "🔊 せっきん音：ON" : "🔇 せっきん音：OFF";
-};
-document.getElementById("btn-sim-toggle").onclick = () => {
-  simMode = !simMode;
-  document.getElementById("sim-panel").style.display = simMode ? "block" : "none";
-  refreshRadarFromLatest();
-};
-
-function renderRadarTargets(targets) {
-  const dotEls = [document.getElementById("radar-dot-0"), document.getElementById("radar-dot-1")];
-  const activeTargets = targets.filter(t => !t.found);
-
-  document.getElementById("radar-remain-label").textContent =
-    activeTargets.length > 0 ? `のこりプレゼント：${activeTargets.length}つ` : "ぜんぶ みつけたよ！";
-
-  targets.forEach((t, idx) => {
-    const el = dotEls[idx];
-    if (!el) return;
-    if (t.found) {
-      el.classList.remove("show");
-      return;
-    }
-    const ratio = Math.min(1, t.dist / radarZoom);
-    const r = ratio * 42;
-    const rad = (t.deg - 90) * Math.PI / 180;
-    el.style.left = `${50 + r * Math.cos(rad)}%`;
-    el.style.top = `${50 + r * Math.sin(rad)}%`;
-    el.classList.add("show");
+// 親管理モード（写真を自動リサイズ・圧縮してFirebaseに保存）
+function compressImage(file, maxW = 720, quality = 0.68) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
-
-  const hintBox = document.getElementById("final-hint-box");
-  const foundBtn = document.getElementById("btn-found-present");
-
-  if (activeTargets.length === 0) {
-    currentClosestKey = null;
-    document.getElementById("radar-dist").textContent = "CLEAR";
-    hintBox.classList.remove("show");
-    foundBtn.disabled = false;
-    foundBtn.style.opacity = "1";
-    foundBtn.textContent = "🎁 クリアメッセージをみる";
-    foundBtn.onclick = () => showScreen("screen-clear");
-    clearInterval(beepTimer);
-    return;
-  }
-
-  const closest = activeTargets.reduce((min, cur) => (cur.dist < min.dist ? cur : min), activeTargets[0]);
-  currentClosestKey = closest.key;
-
-  document.getElementById("radar-dist").textContent = `${Math.round(closest.dist)}m`;
-
-  if (closest.dist <= 8) {
-    const hint = closest.hint || "ちかくを よく さがしてね！";
-    hintBox.textContent = `🎁 さいごのヒント：${hint}`;
-    hintBox.classList.add("show");
-  } else {
-    hintBox.classList.remove("show");
-  }
-
-  if (closest.dist <= 10) {
-    foundBtn.disabled = false;
-    foundBtn.style.opacity = "1";
-    foundBtn.textContent = "🎁 プレゼントをみつけた！";
-  } else {
-    foundBtn.disabled = true;
-    foundBtn.style.opacity = "0.45";
-    foundBtn.textContent = `🎁 もっとちかづくと おせるよ！（あと${Math.round(closest.dist)}m）`;
-  }
-
-  clearInterval(beepTimer);
-  const interval = closest.dist < 5 ? 180 : closest.dist < 15 ? 400 : closest.dist < 35 ? 800 : 1400;
-  beepTimer = setInterval(playBeep, interval);
 }
 
-function refreshRadarFromLatest() {
-  const list = getPlayerPresents(player);
-  if (simMode) {
-    const d1 = Number(document.getElementById("sim-dist").value);
-    const deg1 = Number(document.getElementById("sim-deg").value);
-    const d2 = Number(document.getElementById("sim-dist2").value);
-    const deg2 = Number(document.getElementById("sim-deg2").value);
-    document.getElementById("sim-dist-val").textContent = d1;
-    document.getElementById("sim-deg-val").textContent = deg1;
-    document.getElementById("sim-dist2-val").textContent = d2;
-    document.getElementById("sim-deg2-val").textContent = deg2;
-    document.getElementById("radar-status").textContent = "屋内テストモード中";
-    renderRadarTargets([
-      { ...list[0], dist: d1, deg: (deg1 - deviceHeading + 360) % 360 },
-      { ...list[1], dist: d2, deg: (deg2 - deviceHeading + 360) % 360 }
-    ]);
-    return;
-  }
-
-  if (!lastGpsPos) return;
-  const targets = list.map(t => ({
-    ...t,
-    dist: calcDist(lastGpsPos.coords.latitude, lastGpsPos.coords.longitude, t.lat, t.lng),
-    deg: (calcBearing(lastGpsPos.coords.latitude, lastGpsPos.coords.longitude, t.lat, t.lng) - deviceHeading + 360) % 360
-  }));
-  document.getElementById("radar-status").textContent = `GPS せいど: ±${Math.round(lastGpsPos.coords.accuracy)}m`;
-  renderRadarTargets(targets);
-}
-
-["sim-dist", "sim-deg", "sim-dist2", "sim-deg2"].forEach(id => {
-  document.getElementById(id).oninput = refreshRadarFromLatest;
-});
-
-function calcDist(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-function calcBearing(lat1, lon1, lat2, lon2) {
-  const y = Math.sin((lon2-lon1)*Math.PI/180) * Math.cos(lat2*Math.PI/180);
-  const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) - Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-}
-function startRadar() {
-  enableCompass();
-  document.getElementById("radar-title").textContent = "プレゼントレーダー";
-  if (watchId !== null) return;
-  if (!navigator.geolocation) {
-    document.getElementById("radar-status").textContent = "GPSが つかえません（屋内テストを使ってね）";
-    return;
-  }
-  watchId = navigator.geolocation.watchPosition(pos => {
-    lastGpsPos = pos;
-    if (simMode) return;
-    refreshRadarFromLatest();
-  }, () => {
-    document.getElementById("radar-status").textContent = "いち情報を きょか してね！";
-  }, { enableHighAccuracy: true, maximumAge: 1000 });
-}
-
-// 管理者モード（1人2地点登録）
 function renderAdmin() {
   const wrap = document.getElementById("admin-cards");
   const base = location.href.split("?")[0];
   wrap.innerHTML = ["nagisa", "rio", "minato"].map(k => {
-    const list = getPlayerPresents(k);
-    const p1 = list[0], p2 = list[1];
     const url = `${base}?player=${k}`;
     return `
       <div class="card" style="text-align:left;">
-        <h2 style="color:var(--gold);margin-top:0;">${NAMES[k]} の宝（2地点）</h2>
+        <h2 style="color:var(--gold);margin-top:0;">${NAMES[k]} の探すもの写真（2枚）</h2>
 
         <div class="admin-sub-box">
-          <div style="font-size:14px;font-weight:bold;color:#fde047;margin-bottom:4px;">● 宝1</div>
-          <button class="btn btn-primary" style="padding:10px;font-size:14px;" onclick="window.getGps('${k}','p1')">📍 宝1：現在のGPSを取得</button>
-          <label class="admin-label">緯度 (lat)</label>
-          <input class="admin-input" id="adm-lat-${k}-p1" value="${p1.lat}">
-          <label class="admin-label">経度 (lng)</label>
-          <input class="admin-input" id="adm-lng-${k}-p1" value="${p1.lng}">
-          <label class="admin-label">最終ヒント（8m以下で表示）</label>
-          <input class="admin-input" id="adm-hint-${k}-p1" value="${p1.hint}">
+          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ①の写真（りょうくんへ渡すもの）</div>
+          <input type="file" accept="image/*" class="admin-file-input" onchange="window.uploadPhoto('${k}','p1',this)">
+          <img id="prev-${k}-p1" class="admin-preview" alt="プレビュー1">
         </div>
 
         <div class="admin-sub-box">
-          <div style="font-size:14px;font-weight:bold;color:#fde047;margin-bottom:4px;">● 宝2</div>
-          <button class="btn btn-primary" style="padding:10px;font-size:14px;" onclick="window.getGps('${k}','p2')">📍 宝2：現在のGPSを取得</button>
-          <label class="admin-label">緯度 (lat)</label>
-          <input class="admin-input" id="adm-lat-${k}-p2" value="${p2.lat}">
-          <label class="admin-label">経度 (lng)</label>
-          <input class="admin-input" id="adm-lng-${k}-p2" value="${p2.lng}">
-          <label class="admin-label">最終ヒント（8m以下で表示）</label>
-          <input class="admin-input" id="adm-hint-${k}-p2" value="${p2.hint}">
+          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ②の写真（ばあばへ渡すもの）</div>
+          <input type="file" accept="image/*" class="admin-file-input" onchange="window.uploadPhoto('${k}','p2',this)">
+          <img id="prev-${k}-p2" class="admin-preview" alt="プレビュー2">
         </div>
 
-        <button class="btn btn-ok" onclick="window.savePresents('${k}')">${NAMES[k]} の2地点をFirebaseに保存</button>
         <div class="url-copy">${url}</div>
       </div>
     `;
   }).join("");
+  updateAdminPreviews();
 }
 
-window.getGps = (k, pkey) => {
-  navigator.geolocation.getCurrentPosition(pos => {
-    document.getElementById(`adm-lat-${k}-${pkey}`).value = pos.coords.latitude.toFixed(6);
-    document.getElementById(`adm-lng-${k}-${pkey}`).value = pos.coords.longitude.toFixed(6);
-  }, () => alert("GPS取得に失敗しました。位置情報を許可してください。"), { enableHighAccuracy: true });
-};
-window.savePresents = (k) => {
-  const p1 = {
-    lat: Number(document.getElementById(`adm-lat-${k}-p1`).value),
-    lng: Number(document.getElementById(`adm-lng-${k}-p1`).value),
-    hint: document.getElementById(`adm-hint-${k}-p1`).value
-  };
-  const p2 = {
-    lat: Number(document.getElementById(`adm-lat-${k}-p2`).value),
-    lng: Number(document.getElementById(`adm-lng-${k}-p2`).value),
-    hint: document.getElementById(`adm-hint-${k}-p2`).value
-  };
-  set(ref(db, `room/presents/${k}`), { p1, p2 }).then(() => alert(`${NAMES[k]} の2地点を保存しました！`));
+function updateAdminPreviews() {
+  ["nagisa", "rio", "minato"].forEach(k => {
+    ["p1", "p2"].forEach(p => {
+      const el = document.getElementById(`prev-${k}-${p}`);
+      if (!el) return;
+      const src = roomState.photos?.[k]?.[p] || "";
+      if (src) {
+        el.src = src;
+        el.classList.add("show");
+      } else {
+        el.classList.remove("show");
+      }
+    });
+  });
+}
+
+window.uploadPhoto = async (k, pkey, input) => {
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImage(file);
+    await set(ref(db, `room/photos/${k}/${pkey}`), dataUrl);
+    alert(`${NAMES[k]} の ${pkey === "p1" ? "①" : "②"} の写真を保存しました！`);
+  } catch (err) {
+    alert("写真の保存に失敗しました。別の写真で試してください。");
+    console.error(err);
+  }
 };
 
-// 緊急開錠（ダイヤルも正解にして強制的にロック解除する）
 document.getElementById("btn-admin-force-unlock").onclick = () => {
-  if (!confirm("3人のカギのロックを強制的に開錠して、全員をレーダー画面に進めますか？")) return;
+  if (!confirm("3人のカギのロックを強制的に開錠して、全員をミッション画面に進めますか？")) return;
   update(roomRef, {
     dials: { nagisa: ANSWERS.nagisa, rio: ANSWERS.rio, minato: ANSWERS.minato },
     unlocked: true
-  }).then(() => alert("緊急開錠しました！3人の画面がレーダーに切り替わります。"));
+  }).then(() => alert("緊急開錠しました！"));
 };
 
 document.getElementById("btn-admin-clear-warn").onclick = () => {
   update(roomRef, { missionAborted: false, abortedBy: "" }).then(() => alert("WARNING解除しました！"));
 };
+
 document.getElementById("btn-admin-reset-game").onclick = () => {
+  if (!confirm("ダイヤル・開錠状態・子ども3人のミッション進捗を最初に戻しますか？（※登録した写真は消えません）")) return;
   update(roomRef, {
     dials: { nagisa: 0, rio: 0, minato: 0 },
     holding: { nagisa: false, rio: false, minato: false },
     unlocked: false,
-    found: {
-      nagisa: { p1: false, p2: false },
-      rio: { p1: false, p2: false },
-      minato: { p1: false, p2: false }
-    }
-  }).then(() => alert("ゲームをリセットしました！"));
+    progress: { nagisa: 0, rio: 0, minato: 0 }
+  }).then(() => alert("リセットしました！（写真はそのまま残っています）"));
 };
 </script>
 </body>
