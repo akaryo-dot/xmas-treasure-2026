@@ -218,6 +218,44 @@
   .gauge-bg { width: 100%; height: 14px; background: #111827; border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .gauge-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ffd166, #38b000); transition: width 0.08s linear; }
 
+  /* タイトルコール画面 */
+  #screen-titlecall {
+    background: radial-gradient(circle at center, #1b4332 0%, #0b132b 75%);
+    max-width: 100%;
+  }
+  .titlecall-box {
+    max-width: 420px;
+    width: 100%;
+    padding: 32px 20px;
+    border-radius: 24px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 40px rgba(255, 209, 102, 0.35);
+    animation: titlePop 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  }
+  @keyframes titlePop {
+    0% { opacity: 0; transform: scale(0.6) rotate(-3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .titlecall-emoji {
+    font-size: 72px;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: bounceSlow 2s ease-in-out infinite;
+  }
+  @keyframes bounceSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .titlecall-text {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.45;
+    color: var(--gold);
+    text-shadow: 0 4px 18px rgba(255, 209, 102, 0.45);
+    margin: 8px 0 18px;
+  }
+
   /* 写真ミッション画面 */
   .mission-progress {
     display: inline-block;
@@ -236,21 +274,35 @@
     overflow: hidden;
     background: rgba(15, 23, 42, 0.8);
     border: 2px solid rgba(255, 209, 102, 0.45);
-    margin: 12px 0;
-    min-height: 160px;
+    margin: 8px 0;
+    min-height: 130px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .target-photo-wrap img {
     width: 100%;
-    max-height: 290px;
+    max-height: 240px;
     object-fit: cover;
     display: block;
   }
+  .photo-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0;
+  }
+  .photo-grid-2 .target-photo-wrap {
+    margin: 0;
+    min-height: 120px;
+  }
+  .photo-grid-2 .target-photo-wrap img {
+    max-height: 170px;
+  }
   .no-photo-msg {
-    padding: 28px 14px;
-    font-size: 14px;
+    padding: 20px 10px;
+    font-size: 12px;
     color: var(--muted);
   }
   .riddle-box {
@@ -491,12 +543,12 @@
       メリークリスマス！<br>
       りょうくんから、みなとくん・りおちゃん・なぎさちゃんの 3人に プレゼントを よういしたよ！<br><br>
       まずは、3人それぞれの なぞときで でた<b>『答えの 数字』</b>を あわせて、<b>カギの ロック</b>を かいじょしよう！<br><br>
-      ロックが あいたら、<b>「写真」と「ひらめきなぞ」</b>を たよりに 2つの おたからを さがしてね！
+      ロックが あいたら、<b>「写真」と「ひらめきなぞ」</b>を たよりに おたからを さがしてね！
     </p>
     <div class="steps-box">
       <div class="step-item"><b>1</b>自分の<br>なぞをとく</div>
       <div class="step-item"><b>2</b>3人の数字で<br>カギをあける</div>
-      <div class="step-item"><b>3</b>写真となぞで<br>2つゲット！</div>
+      <div class="step-item"><b>3</b>写真となぞで<br>3つゲット！</div>
     </div>
   </div>
   <button class="btn btn-primary" id="btn-to-puzzle">なぞとき スタート！</button>
@@ -567,16 +619,28 @@
   </div>
 </section>
 
+<!-- 3.5. タイトルコール画面 -->
+<section id="screen-titlecall" class="app-screen">
+  <div class="titlecall-box">
+    <div class="titlecall-emoji">🦎✨</div>
+    <div class="badge">MISSION START!</div>
+    <div class="titlecall-text">
+      みんなで<br>カメレオンを<br>みつけろ！！
+    </div>
+    <button class="btn btn-primary" id="btn-start-chameleon">スタート！</button>
+  </div>
+</section>
+
 <!-- 4. ミッション進行画面 -->
 <section id="screen-mission" class="app-screen">
   <span class="badge" id="mission-badge">TREASURE HUNT</span>
-  <h1 id="mission-title">1つ目の おたから</h1>
-  <div class="mission-progress" id="mission-progress-pill">ステップ 1 / 5</div>
+  <h1 id="mission-title">①の場所（2つ見つけよう！）</h1>
+  <div class="mission-progress" id="mission-progress-pill">ステップ 1 / 6</div>
 
   <div class="card" id="mission-card-body">
     <div id="mission-hunt-area">
-      <p style="font-size:14px;color:var(--gold);font-weight:bold;margin:0 0 6px;">▼ この写真と おなじものを さがそう！</p>
-      <div class="target-photo-wrap" id="hunt-photo-wrap"></div>
+      <p id="hunt-photo-guide" style="font-size:14px;color:var(--gold);font-weight:bold;margin:0 0 6px;">▼ この2枚の写真と おなじものを さがそう！</p>
+      <div id="hunt-photo-container"></div>
       <div class="riddle-box" id="hunt-riddle-text"></div>
       <button class="btn btn-primary" id="btn-mission-get">🎁 ゲットした！</button>
     </div>
@@ -584,7 +648,7 @@
     <div id="mission-declare-area" style="display:none;">
       <div class="target-photo-wrap" id="declare-photo-wrap" style="display:none;"></div>
       <p class="declare-msg" id="declare-msg-text"></p>
-      <button class="btn btn-ok" id="btn-mission-declare">わたしたよ！</button>
+      <button class="btn btn-ok" id="btn-mission-declare">渡したよ</button>
     </div>
   </div>
 </section>
@@ -605,7 +669,7 @@
 <!-- 親専用 管理者モード (?admin=1) -->
 <section id="screen-admin" class="app-screen" style="justify-content:flex-start;">
   <span class="badge">親専用（?admin=1）</span>
-  <h1>探すものの写真 登録パネル（1人2枚）</h1>
+  <h1>探すものの写真 登録パネル<br>（①に2枚・②に1枚）</h1>
   <div id="admin-cards" style="width:100%;"></div>
 
   <div class="card">
@@ -681,19 +745,19 @@ const PUZZLES = {
   }
 };
 
-// 後半：確定した6つのひらめき問題
+// 後半：6つのひらめき問題（すべて「その物がある付近」に調整済み）
 const HUNT_RIDDLES = {
   nagisa: {
-    r1: "<b>【ひらめきクイズ ①】</b><br>下の 3つの ものには、みんな <b>おなじ「色」</b> が ついているよ！<br><br>・<b>いちご</b><br>・<b>りんご</b><br>・<b>しょうぼうしゃ（消防車）</b><br><br>その <b>おなじ色</b> を した、<b>田んぼの 土を たがやす 大きな くるま</b> の 近くを さがしてね！",
-    r2: "<b>【ひらめきクイズ ②】</b><br>パンダが だいすきな、まっすぐ のびる みどりの きは だあれ？<br><br>その きの <b>「子ども」</b> を、土から ほりだす ばしょを さがしてね！"
+    r1: "<b>【ひらめきクイズ ①（この付近で2つ見つけよう！）】</b><br>下の 3つの ものには、みんな <b>おなじ「色」</b> が ついているよ！<br><br>・<b>いちご</b><br>・<b>りんご</b><br>・<b>しょうぼうしゃ（消防車）</b><br><br>その <b>おなじ色</b> を した、<b>田んぼの 土を たがやす 大きな くるまが ある付近</b> を さがしてね！",
+    r2: "<b>【ひらめきクイズ ②（この付近で1つ見つけよう！）】</b><br>パンダが だいすきな、まっすぐ のびる みどりの きは だあれ？<br><br>その きの <b>「子ども」</b> を、土から ほりだす ばしょの <b>付近</b> を さがしてね！"
   },
   rio: {
-    r1: "<b>【ひらめきミッション ①】</b><br>下の 計算を して、<b>1つの漢字</b> を 導き出せ！<br><br>・<b>「早」</b> の 上に <b>「艹（くさかんむり）」</b> を つける ＝ <b>？</b><br><br>出てきた それを <b>短く切る道具（機械）</b> が、いつも 置いてある ところを探せ！",
-    r2: "<b>【ひらめきミッション ②】</b><br>次の 2つの ヒントから、<b>同じ 1文字の漢字</b> を 見つけ出せ！<br><br>・<b>「町」 − 「丁」 ＝ ？</b><br>・<b>「口（くち）」 の中に 「十（じゅう）」 を入れる ＝ ？</b><br><br>出てきた漢字の、<b>一年に一度、黄金色に変わる場所</b> を探せ！"
+    r1: "<b>【ひらめきミッション ①（この付近で2つ見つけよう！）】</b><br>下の 計算を して、<b>1つの漢字</b> を 導き出せ！<br><br>・<b>「早」</b> の 上に <b>「艹（くさかんむり）」</b> を つける ＝ <b>？</b><br><br>出てきた それを <b>短く切る道具（機械）が 置いてある ところの 付近</b> を探せ！",
+    r2: "<b>【ひらめきミッション ②（この付近で1つ見つけよう！）】</b><br>次の 2つの ヒントから、<b>同じ 1文字の漢字</b> を 見つけ出せ！<br><br>・<b>「町」 − 「丁」 ＝ ？</b><br>・<b>「口（くち）」 の中に 「十（じゅう）」 を入れる ＝ ？</b><br><br>出てきた漢字の、<b>一年に一度、黄金色に変わる場所の 付近</b> を探せ！"
   },
   minato: {
-    r1: "<b>【Encrypted Location 01】</b><br>次の計算結果から、<b>ある 1文字の漢字</b> を導き出せ。<br><br>・<b>（ 莫 ＋ 土 ） ＝ ？</b><br><small style='color:#a8b2d1'>（参考：「暮」から「日」を取って「土」を足しても同じ漢字になる）</small><br><br>導き出された場所の <b>「周辺」</b> を捜索せよ。",
-    r2: "<b>【Encrypted Location 02】</b><br>次の 3つの条件を満たす ものが置いてある場所を探せ。<br><br>1. <b>2本の線（鎖）</b> で上から吊るされている。<br>2. そこに座って、自分の力で <b>「振り子」</b> のように前後に揺らす。<br>3. 公園の定番といえば、滑り台と… <b>もう1つ</b> は？"
+    r1: "<b>【Encrypted Location 01（この付近で2つ見つけよう！）】</b><br>次の計算結果から、<b>ある 1文字の漢字</b> を導き出せ。<br><br>・<b>（ 莫 ＋ 土 ） ＝ ？</b><br><small style='color:#a8b2d1'>（参考：「暮」から「日」を取って「土」を足しても同じ漢字になる）</small><br><br>導き出された場所が <b>ある 付近</b> を捜索せよ。",
+    r2: "<b>【Encrypted Location 02（この付近で1つ見つけよう！）】</b><br>次の 3つの条件を満たす ものが <b>ある 付近</b> を探せ。<br><br>1. <b>2本の線（鎖）</b> で上から吊るされている。<br>2. そこに座って、自分の力で <b>「振り子」</b> のように前後に揺らす。<br>3. 公園の定番といえば、滑り台と… <b>もう1つ</b> は？"
   }
 };
 
@@ -710,15 +774,23 @@ if (hasUrlPlayer) {
   autoMsg.style.display = "block";
 }
 
+// progress:
+// 0: ①の場所（写真1・2の2枚）を探す
+// 1: ②の場所（写真3の1枚）を探す
+// 2: りょうくんに1枚目の写真の物を渡す
+// 3: しょーちゃんに2枚目の写真の物を渡す
+// 4: ばあばに3枚目の写真の物を渡す
+// 5: 自分のママに大きな声で来年頑張ることを1つせんげんする
+// 6: サンタクロースからのメッセージ（クリア）
 let roomState = {
   missionAborted: false,
   dials: { nagisa: 0, rio: 0, minato: 0 },
   holding: { nagisa: false, rio: false, minato: false },
   unlocked: false,
   photos: {
-    nagisa: { p1: "", p2: "" },
-    rio: { p1: "", p2: "" },
-    minato: { p1: "", p2: "" }
+    nagisa: { p1: "", p2: "", p3: "" },
+    rio: { p1: "", p2: "", p3: "" },
+    minato: { p1: "", p2: "", p3: "" }
   },
   progress: { nagisa: 0, rio: 0, minato: 0 }
 };
@@ -929,11 +1001,23 @@ document.getElementById("btn-to-story").onclick = () => { initAudio(); showScree
 document.getElementById("btn-to-puzzle").onclick = () => showScreen("screen-puzzle");
 document.getElementById("btn-to-lock").onclick = () => {
   if (roomState.unlocked) {
-    enterMissionFlow();
+    const step = roomState.progress?.[player] ?? 0;
+    if (step === 0) {
+      showScreen("screen-titlecall");
+    } else {
+      enterMissionFlow();
+    }
   } else {
     showScreen("screen-lock");
     renderLock();
   }
+};
+
+// タイトルコールから本編ミッションへ
+document.getElementById("btn-start-chameleon").onclick = () => {
+  initAudio();
+  playUnlockSound();
+  enterMissionFlow();
 };
 
 // 問題見返しモーダル
@@ -1016,6 +1100,10 @@ function renderLock() {
 function getMyPhoto(key) {
   return roomState.photos?.[player]?.[key] || "";
 }
+function photoHtml(src) {
+  if (src) return `<div class="target-photo-wrap"><img src="${src}" alt="さがすもの"></div>`;
+  return `<div class="target-photo-wrap"><div class="no-photo-msg">（※まだ写真が とうろく されていません）</div></div>`;
+}
 function setPhotoBox(el, src) {
   if (src) {
     el.innerHTML = `<img src="${src}" alt="さがすもの">`;
@@ -1033,8 +1121,11 @@ function renderMissionScreen() {
   const pill = document.getElementById("mission-progress-pill");
   const huntArea = document.getElementById("mission-hunt-area");
   const declareArea = document.getElementById("mission-declare-area");
+  const photoContainer = document.getElementById("hunt-photo-container");
+  const photoGuide = document.getElementById("hunt-photo-guide");
+  const btnGet = document.getElementById("btn-mission-get");
 
-  if (step >= 5) {
+  if (step >= 6) {
     showScreen("screen-clear");
     return;
   }
@@ -1043,46 +1134,65 @@ function renderMissionScreen() {
   badge.textContent = `${NAMES[player]} のミッション`;
 
   if (step === 0) {
-    title.textContent = "1つ目の おたから";
-    pill.textContent = "ステップ 1 / 5";
+    // ①の場所：写真2枚
+    title.textContent = "①の場所（2つ みつけよう！）";
+    pill.textContent = "ステップ 1 / 6";
     huntArea.style.display = "block";
     declareArea.style.display = "none";
-    setPhotoBox(document.getElementById("hunt-photo-wrap"), getMyPhoto("p1"));
+    photoGuide.textContent = "▼ この2枚の写真と おなじものを ①の場所でさがそう！";
+    photoContainer.innerHTML = `<div class="photo-grid-2">${photoHtml(getMyPhoto("p1"))}${photoHtml(getMyPhoto("p2"))}</div>`;
     document.getElementById("hunt-riddle-text").innerHTML = HUNT_RIDDLES[player].r1;
+    btnGet.textContent = "🎁 2つ ゲットした！";
   } else if (step === 1) {
-    title.textContent = "2つ目の おたから";
-    pill.textContent = "ステップ 2 / 5";
+    // ②の場所：写真1枚
+    title.textContent = "②の場所（1つ みつけよう！）";
+    pill.textContent = "ステップ 2 / 6";
     huntArea.style.display = "block";
     declareArea.style.display = "none";
-    setPhotoBox(document.getElementById("hunt-photo-wrap"), getMyPhoto("p2"));
+    photoGuide.textContent = "▼ この写真と おなじものを ②の場所でさがそう！";
+    photoContainer.innerHTML = photoHtml(getMyPhoto("p3"));
     document.getElementById("hunt-riddle-text").innerHTML = HUNT_RIDDLES[player].r2;
+    btnGet.textContent = "🎁 ゲットした！";
   } else if (step === 2) {
+    // りょうくんに1枚目の写真を渡す
     title.textContent = "りょうくんに わたそう！";
-    pill.textContent = "ステップ 3 / 5";
+    pill.textContent = "ステップ 3 / 6";
     huntArea.style.display = "none";
     declareArea.style.display = "block";
     setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p1"));
     document.getElementById("declare-msg-text").innerHTML =
-      "<b>この画像と同じものを</b><br><b>りょうくんにわたそう！</b><br><b>大きな声で１人ずつ</b><br><b>来年一年頑張ること</b>を<br>せんげんしよう！";
-    document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
+      "<b>りょうくんに</b><br><b>一枚目の写真のものを渡して</b><br><b>プレゼントと引き換えてもらおう！</b>";
+    document.getElementById("btn-mission-declare").textContent = "渡したよ";
   } else if (step === 3) {
-    title.textContent = "ばあばに わたそう！";
-    pill.textContent = "ステップ 4 / 5";
+    // しょーちゃんに2枚目の写真を渡す
+    title.textContent = "しょーちゃんに わたそう！";
+    pill.textContent = "ステップ 4 / 6";
     huntArea.style.display = "none";
     declareArea.style.display = "block";
     setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p2"));
     document.getElementById("declare-msg-text").innerHTML =
-      "<b>この画像と同じものを</b><br><b>ばあばにわたそう！</b><br><b>大きな声で１人ずつ</b><br><b>来年も仲良く遊ぶこと</b>を<br>せんげんしよう！";
-    document.getElementById("btn-mission-declare").textContent = "わたしたよ！";
+      "<b>しょーちゃんに</b><br><b>2枚目の写真の物を渡して</b><br><b>プレゼントと引き換えてもらおう！</b>";
+    document.getElementById("btn-mission-declare").textContent = "渡したよ";
   } else if (step === 4) {
-    title.textContent = "ママに つたえよう！";
-    pill.textContent = "ステップ 5 / 5";
+    // ばあばに3枚目の写真を渡す
+    title.textContent = "ばあばに わたそう！";
+    pill.textContent = "ステップ 5 / 6";
+    huntArea.style.display = "none";
+    declareArea.style.display = "block";
+    setPhotoBox(document.getElementById("declare-photo-wrap"), getMyPhoto("p3"));
+    document.getElementById("declare-msg-text").innerHTML =
+      "<b>ばあばに</b><br><b>3枚目の写真の物を渡して</b><br><b>プレゼントを引き換えてもらおう！</b>";
+    document.getElementById("btn-mission-declare").textContent = "渡したよ";
+  } else if (step === 5) {
+    // 自分のママに宣言
+    title.textContent = "ママに せんげんしよう！";
+    pill.textContent = "ステップ 6 / 6";
     huntArea.style.display = "none";
     declareArea.style.display = "block";
     document.getElementById("declare-photo-wrap").style.display = "none";
     document.getElementById("declare-msg-text").innerHTML =
-      "自分のママに<br><b>大きな声で１人ずつ</b><br><b style='color:var(--gold);font-size:22px;'>「いつも、ありがとう」</b><br>と伝えよう！";
-    document.getElementById("btn-mission-declare").textContent = "言えたよ！";
+      "自分のママに<br><b>大きな声で</b><br><b style='color:var(--gold);font-size:21px;'>来年頑張ることを１つ</b><br>せんげんしよう！";
+    document.getElementById("btn-mission-declare").textContent = "せんげんしたよ";
   }
 }
 
@@ -1094,7 +1204,7 @@ function advanceMission() {
   initAudio();
   playUnlockSound();
   const cur = roomState.progress?.[player] ?? 0;
-  const next = Math.min(5, cur + 1);
+  const next = Math.min(6, cur + 1);
   if (!roomState.progress) roomState.progress = {};
   roomState.progress[player] = next;
   set(ref(db, `room/progress/${player}`), next);
@@ -1105,7 +1215,7 @@ document.getElementById("btn-mission-get").onclick = advanceMission;
 document.getElementById("btn-mission-declare").onclick = advanceMission;
 
 // Firebase リアルタイム監視
-let isTransitioningToMission = false;
+let isTransitioningToTitle = false;
 
 onValue(roomRef, snap => {
   const data = snap.val();
@@ -1130,13 +1240,13 @@ onValue(roomRef, snap => {
 
   if (document.getElementById("screen-lock").classList.contains("active")) {
     renderLock();
-    if (roomState.unlocked && !isTransitioningToMission) {
-      isTransitioningToMission = true;
+    if (roomState.unlocked && !isTransitioningToTitle) {
+      isTransitioningToTitle = true;
       playUnlockSound();
       document.getElementById("lock-shackle").style.transform = "translateY(-18px)";
       setTimeout(() => {
-        enterMissionFlow();
-        isTransitioningToMission = false;
+        showScreen("screen-titlecall");
+        isTransitioningToTitle = false;
       }, 900);
     }
   }
@@ -1177,18 +1287,24 @@ function renderAdmin() {
     const url = `${base}?player=${k}`;
     return `
       <div class="card" style="text-align:left;">
-        <h2 style="color:var(--gold);margin-top:0;">${NAMES[k]} の探すもの写真（2枚）</h2>
+        <h2 style="color:var(--gold);margin-top:0;">${NAMES[k]} の探すもの写真（計3枚）</h2>
 
         <div class="admin-sub-box">
-          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ①の写真（りょうくんへ渡すもの）</div>
+          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ①の場所・1枚目（りょうくんへ渡すもの）</div>
           <input type="file" accept="image/*" class="admin-file-input" onchange="window.uploadPhoto('${k}','p1',this)">
           <img id="prev-${k}-p1" class="admin-preview" alt="プレビュー1">
         </div>
 
         <div class="admin-sub-box">
-          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ②の写真（ばあばへ渡すもの）</div>
+          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ①の場所・2枚目（しょーちゃんへ渡すもの）</div>
           <input type="file" accept="image/*" class="admin-file-input" onchange="window.uploadPhoto('${k}','p2',this)">
           <img id="prev-${k}-p2" class="admin-preview" alt="プレビュー2">
+        </div>
+
+        <div class="admin-sub-box">
+          <div style="font-size:14px;font-weight:bold;color:#fde047;">● ②の場所・3枚目（ばあばへ渡すもの）</div>
+          <input type="file" accept="image/*" class="admin-file-input" onchange="window.uploadPhoto('${k}','p3',this)">
+          <img id="prev-${k}-p3" class="admin-preview" alt="プレビュー3">
         </div>
 
         <div class="url-copy">${url}</div>
@@ -1200,7 +1316,7 @@ function renderAdmin() {
 
 function updateAdminPreviews() {
   ["nagisa", "rio", "minato"].forEach(k => {
-    ["p1", "p2"].forEach(p => {
+    ["p1", "p2", "p3"].forEach(p => {
       const el = document.getElementById(`prev-${k}-${p}`);
       if (!el) return;
       const src = roomState.photos?.[k]?.[p] || "";
@@ -1217,10 +1333,11 @@ function updateAdminPreviews() {
 window.uploadPhoto = async (k, pkey, input) => {
   const file = input.files?.[0];
   if (!file) return;
+  const labelMap = { p1: "①・1枚目", p2: "①・2枚目", p3: "②・3枚目" };
   try {
     const dataUrl = await compressImage(file);
     await set(ref(db, `room/photos/${k}/${pkey}`), dataUrl);
-    alert(`${NAMES[k]} の ${pkey === "p1" ? "①" : "②"} の写真を保存しました！`);
+    alert(`${NAMES[k]} の ${labelMap[pkey]} の写真を保存しました！`);
   } catch (err) {
     alert("写真の保存に失敗しました。別の写真で試してください。");
     console.error(err);
@@ -1228,7 +1345,7 @@ window.uploadPhoto = async (k, pkey, input) => {
 };
 
 document.getElementById("btn-admin-force-unlock").onclick = () => {
-  if (!confirm("3人のカギのロックを強制的に開錠して、全員をミッション画面に進めますか？")) return;
+  if (!confirm("3人のカギのロックを強制的に開錠して、タイトルコール画面に進めますか？")) return;
   update(roomRef, {
     dials: { nagisa: ANSWERS.nagisa, rio: ANSWERS.rio, minato: ANSWERS.minato },
     unlocked: true
